@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ShiftPro | Enterprise Timezone Command Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at 20% 30%, #0a0e1a, #06080f);
+            min-height: 100vh;
+            padding: 24px;
+            transition: all 0.3s;
+        }
+
+        body.light {
+            background: radial-gradient(circle at 20% 30%, #eef2f8, #dce3ec);
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 28px;
+            background: rgba(15, 25, 45, 0.6);
+            backdrop-filter: blur(20px);
+            border-radius: 48px;
+            padding: 16px 28px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, #7bc5f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .status-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .shift-badge {
+            background: linear-gradient(135deg, #10b981, #059669);
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .connection-badge {
+            background: #2ecc71;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mode-toggle {
+            background: rgba(255,255,255,0.12);
+            border: none;
+            padding: 8px 22px;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        body.light .mode-toggle {
+            background: #2c3e66;
+            color: white;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(8px);
+            padding: 10px 20px;
+            border-radius: 60px;
+            font-size: 0.8rem;
+        }
+
+        /* Main Grid */
+        .grid-2col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+
+        .glass-card {
+            background: rgba(12, 20, 35, 0.7);
+            backdrop-filter: blur(18px);
+            border-radius: 32px;
+            padding: 24px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        body.light .glass-card {
+            background: rgba(255,255,255,0.8);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .card-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            color: #8ba0bc;
+        }
+
+        /* Priority Display */
+        .priority-zone-large {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 12px 0;
+        }
+
+        .confidence-meter {
+            height: 6px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 16px 0;
+        }
+
+        .confidence-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #f59e0b);
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        /* Break Items */
+        .break-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .break-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 24px;
+        }
+
+        .break-time-badge {
+            font-family: monospace;
+            font-weight: 700;
+            background: #1e2a3a;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+        }
+
+        .active-break {
+            background: linear-gradient(135deg, #f59e0b20, #f59e0b05);
+            border-left: 3px solid #f59e0b;
+        }
+
+        /* Clocks - 12 Hour */
+        .clocks-scroll {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .clock-card {
+            background: rgba(10, 18, 30, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 28px;
+            padding: 18px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        body.light .clock-card {
+            background: rgba(255,255,255,0.7);
+        }
+
+        .timezone-name {
+            font-size: 0.7rem;
+            opacity: 0.7;
+        }
+
+        .timezone-city {
+            font-weight: 600;
+            margin: 6px 0;
+        }
+
+        .time-digital {
+            font-family: 'Inter', monospace;
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin: 10px 0;
+        }
+
+        .business-status {
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 30px;
+            display: inline-block;
+        }
+
+        .status-open { background: #10b98120; color: #10b981; }
+        .status-closed { background: #ef444420; color: #ef4444; }
+
+        /* Lead Cards */
+        .leads-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .lead-card {
+            background: rgba(255,255,255,0.96);
+            border-radius: 28px;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+
+        body.light .lead-card {
+            background: white;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        .lead-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .lead-header {
+            padding: 18px 20px;
+            color: white;
+        }
+
+        .lead-zone {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .lead-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding: 18px;
+            background: #f8fafc;
+        }
+
+        .lead-stat-item {
+            text-align: center;
+        }
+
+        .lead-stat-number {
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        .lead-stat-label {
+            font-size: 0.65rem;
+            color: #6b7280;
+        }
+
+        .dial-btn {
+            margin: 0 18px 18px 18px;
+            background: linear-gradient(135deg, #1e3a5f, #0f2b44);
+            color: white;
+            text-align: center;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            width: calc(100% - 36px);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 32px;
+            font-size: 0.7rem;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 16px; }
+            .priority-zone-large { font-size: 2rem; }
+            .time-digital { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>⚡ ShiftPro · Enterprise Command Center</h1>
+        <div class="status-group">
+            <div class="shift-badge" id="shiftStatus">🟢 ACTIVE</div>
+            <div class="connection-badge" id="connectionStatus">🔗 SYNCED</div>
+            <button class="mode-toggle" id="themeToggle">🌓 Theme</button>
+        </div>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-pill">📍 Base: PHT (UTC+8)</div>
+        <div class="stat-pill" id="lastSyncTime">🔄 Last sync: --</div>
+        <div class="stat-pill">📅 May 26, 2026</div>
+    </div>
+
+    <div class="grid-2col">
+        <!-- Priority Card -->
+        <div class="glass-card">
+            <div class="card-header">
+                <span class="card-title">🎯 REAL-TIME CALL PRIORITY</span>
+                <span id="priorityConfidence" style="font-size:0.7rem;">Confidence: --</span>
+            </div>
+            <div class="priority-zone-large" id="priorityZone">—</div>
+            <div id="priorityReason" style="font-size:0.85rem; opacity:0.8;">Analyzing timezones...</div>
+            <div class="confidence-meter"><div class="confidence-fill" id="confidenceFill"></div></div>
+            <div id="nextBestWindow" style="margin-top: 12px; font-size:0.75rem; background:rgba(255,255,255,0.05); padding:10px; border-radius:20px;"></div>
+        </div>
+
+        <!-- Breaks Card -->
+        <div class="glass-card">
+            <div class="card-header">
+                <span class="card-title">☕ BREAK SCHEDULE (PHT)</span>
+                <span id="nextBreakCountdown" style="font-size:0.7rem;">--</span>
+            </div>
+            <div class="break-list" id="breakList"></div>
+        </div>
+    </div>
+
+    <!-- Live Clocks -->
+    <div class="clocks-scroll" id="clocksContainer"></div>
+
+    <!-- Lead Campaigns -->
+    <div class="leads-grid" id="leadsContainer"></div>
+    <div class="footer">🔒 Enterprise-grade timezone sync · Auto-priority engine · Break alerts</div>
+</div>
+
+<script>
+    // ============================================
+    // CORRECT TIMEZONE HANDLING using IANA names
+    // ============================================
+    const timezones = [
+        { name: "PHT", city: "Manila", tz: "Asia/Manila", abbr: "PHT", region: "base" },
+        { name: "ET", city: "New York", tz: "America/New_York", abbr: "ET", region: "us" },
+        { name: "CT", city: "Chicago", tz: "America/Chicago", abbr: "CT", region: "us" },
+        { name: "MT", city: "Denver", tz: "America/Denver", abbr: "MT", region: "us" },
+        { name: "PT", city: "Los Angeles", tz: "America/Los_Angeles", abbr: "PT", region: "us" }
+    ];
+
+    // Break times (PHT - 24h for logic, display in 12h)
+    const breaks = [
+        { name: "Break 1", startHour: 23, startMin: 0, endHour: 23, endMin: 15, display: "11:00 PM – 11:15 PM", emoji: "☕" },
+        { name: "Lunch", startHour: 1, startMin: 0, endHour: 2, endMin: 0, display: "1:00 AM – 2:00 AM", emoji: "🍱" },
+        { name: "Break 2", startHour: 4, startMin: 0, endHour: 4, endMin: 15, display: "4:00 AM – 4:15 AM", emoji: "☕" }
+    ];
+
+    // Lead data
+    const leadData = {
+        "CT": { leads: 3608, new: 2466, open: 1140, meetingSet: 2, dnc: 113, invalid: 28, held: 0, campaign: "coconut-digital-us-texas-redesign", color: "#f39c12", region: "Texas" },
+        "ET": { leads: 7465, new: 5425, open: 2040, meetingSet: 0, dnc: 230, invalid: 62, held: 1, campaign: "coconut-digital-us-eastern-redesign", color: "#e74c3c", region: "Eastern" },
+        "MT": { leads: 750, new: 529, open: 221, meetingSet: 0, dnc: 15, invalid: 8, held: 0, campaign: "coconut-digital-us-mountain-redesign", color: "#2ecc71", region: "Mountain" },
+        "PT": { leads: 2682, new: 1994, open: 688, meetingSet: 0, dnc: 50, invalid: 23, held: 0, campaign: "coconut-digital-us-pacific-redesign", color: "#3498db", region: "Pacific" }
+    };
+
+    // ========== HELPER: Get current time in any timezone (RELIABLE) ==========
+    function getTimeInZone(timezoneName) {
+        return new Date().toLocaleString("en-US", { timeZone: timezoneName });
+    }
+
+    function getDateObjInZone(timezoneName) {
+        return new Date(getTimeInZone(timezoneName));
+    }
+
+    function format12HourWithSeconds(date) {
+        return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
+    }
+
+    function format12HourNoSeconds(date) {
+        return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+    }
+
+    // Get current hour (0-23) in specific timezone
+    function getHourInZone(timezoneName) {
+        return getDateObjInZone(timezoneName).getHours();
+    }
+
+    // Get current minutes since midnight in PHT
+    function getPHTMinutes() {
+        let phtDate = getDateObjInZone("Asia/Manila");
+        return phtDate.getHours() * 60 + phtDate.getMinutes();
+    }
+
+    // Check if shift is active (9 AM - 6 PM PHT)
+    function isShiftActive() {
+        let hour = getHourInZone("Asia/Manila");
+        return hour >= 9 && hour < 18;
+    }
+
+    // ========== BREAK LOGIC ==========
+    function getActiveBreak() {
+        let nowMinutes = getPHTMinutes();
+        for (let b of breaks) {
+            let start = b.startHour * 60 + b.startMin;
+            let end = b.endHour * 60 + b.endMin;
+            if (nowMinutes >= start && nowMinutes < end) return b;
+        }
+        return null;
+    }
+
+    function getNextBreak() {
+        let nowMinutes = getPHTMinutes();
+        let minDiff = Infinity;
+        let next = null;
+        for (let b of breaks) {
+            let start = b.startHour * 60 + b.startMin;
+            let diff = start - nowMinutes;
+            if (diff > 0 && diff < minDiff) {
+                minDiff = diff;
+                next = b;
+            }
+        }
+        return next ? { break: next, minutes: minDiff } : null;
+    }
+
+    // ========== PRIORITY ENGINE (RELIABLE) ==========
+    // Returns which US zone is in business hours (9AM-5PM local)
+    function getPriorityZone() {
+        const usZones = timezones.filter(tz => tz.region === "us");
+        let candidates = [];
+        
+        for (let tz of usZones) {
+            let localHour = getHourInZone(tz.tz);
+            let isBusiness = (localHour >= 9 && localHour < 17);
+            if (isBusiness) {
+                candidates.push({ zone: tz.name, hour: localHour, tz: tz.tz });
+            }
+        }
+        
+        if (candidates.length === 0) {
+            return { 
+                zone: null, 
+                reason: "All US zones are outside business hours (9AM-5PM local).", 
+                suggestion: "Best time: Call ET/CT at 5-6PM PHT (6-7AM their time - early risers)",
+                confidence: 0
+            };
+        }
+        
+        // Sort by earliest hour (closest to 9AM)
+        candidates.sort((a,b) => a.hour - b.hour);
+        let best = candidates[0];
+        let confidence = Math.max(30, 100 - (best.hour - 9) * 10);
+        
+        return { 
+            zone: best.zone, 
+            reason: `${best.zone} is currently at ${format12HourNoSeconds(getDateObjInZone(best.tz))} local — within business hours.`,
+            suggestion: `Focus on ${best.zone} leads now.`,
+            confidence: Math.min(95, confidence),
+            hour: best.hour
+        };
+    }
+
+    // ========== RENDER CLOCKS ==========
+    function renderClocks() {
+        let container = document.getElementById('clocksContainer');
+        let html = '';
+        
+        for (let tz of timezones) {
+            let date = getDateObjInZone(tz.tz);
+            let timeStr = format12HourWithSeconds(date);
+            let hour = date.getHours();
+            let isBusiness = (hour >= 9 && hour < 17);
+            let dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            
+            html += `
+                <div class="clock-card">
+                    <div class="timezone-name">${tz.abbr} · ${dateStr}</div>
+                    <div class="timezone-city">${tz.city}</div>
+                    <div class="time-digital">${timeStr}</div>
+                    <div>
+                        <span class="business-status ${isBusiness ? 'status-open' : 'status-closed'}">
+                            ${isBusiness ? '🟢 Business Hours' : '🔴 Off Hours'}
+                        </span>
+                    </div>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+    }
+
+    // ========== RENDER BREAKS ==========
+    function renderBreaks() {
+        let container = document.getElementById('breakList');
+        let activeBreak = getActiveBreak();
+        let nextBreak = getNextBreak();
+        
+        let html = '';
+        for (let b of breaks) {
+            let isActive = (activeBreak && activeBreak.name === b.name);
+            html += `
+                <div class="break-row ${isActive ? 'active-break' : ''}">
+                    <span class="break-time-badge">${b.display}</span>
+                    <span>${b.emoji} ${b.name}</span>
+                    ${isActive ? '<span style="margin-left:auto; color:#f59e0b;">🔔 NOW</span>' : ''}
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+        
+        if (nextBreak) {
+            let mins = nextBreak.minutes;
+            document.getElementById('nextBreakCountdown').innerHTML = `⏰ Next: ${nextBreak.break.name} in ${Math.floor(mins/60)}h ${mins%60}m`;
+        } else {
+            document.getElementById('nextBreakCountdown').innerHTML = `✅ No more breaks`;
+        }
+        
+        // Break alert notification
+        if (activeBreak && !window._lastBreakNotified) {
+            if (Notification.permission === "granted") {
+                new Notification("🔔 Break Time!", { body: `${activeBreak.name} (${activeBreak.display})`, icon: "https://cdn-icons-png.flaticon.com/512/190/190463.png" });
+            }
+            window._lastBreakNotified = true;
+            setTimeout(() => { window._lastBreakNotified = false; }, 60000);
+        }
+    }
+
+    // ========== RENDER PRIORITY ==========
+    function renderPriority() {
+        let priority = getPriorityZone();
+        let shiftActive = isShiftActive();
+        
+        document.getElementById('shiftStatus').innerHTML = shiftActive ? "🟢 SHIFT ACTIVE (9AM-6PM PHT)" : "⚫ OFF SHIFT";
+        
+        if (priority.zone) {
+            document.getElementById('priorityZone').innerHTML = `🎯 ${priority.zone} FIRST`;
+            document.getElementById('priorityReason').innerHTML = priority.reason;
+            document.getElementById('nextBestWindow').innerHTML = `💡 ${priority.suggestion}`;
+            document.getElementById('priorityConfidence').innerHTML = `Confidence: ${Math.round(priority.confidence)}%`;
+            document.getElementById('confidenceFill').style.width = `${priority.confidence}%`;
+        } else {
+            document.getElementById('priorityZone').innerHTML = `📋 PREP MODE`;
+            document.getElementById('priorityReason').innerHTML = priority.reason;
+            document.getElementById('nextBestWindow').innerHTML = `💡 ${priority.suggestion}`;
+            document.getElementById('priorityConfidence').innerHTML = `Confidence: Low`;
+            document.getElementById('confidenceFill').style.width = `20%`;
+        }
+    }
+
+    // ========== RENDER LEADS ==========
+    function renderLeads() {
+        let container = document.getElementById('leadsContainer');
+        let html = '';
+        
+        for (let [zone, data] of Object.entries(leadData)) {
+            html += `
+                <div class="lead-card">
+                    <div class="lead-header" style="background: linear-gradient(135deg, ${data.color}, ${data.color}aa);">
+                        <div class="lead-zone">📍 ${zone} · ${data.region}</div>
+                        <div style="font-size:0.7rem;">${data.leads.toLocaleString()} total leads</div>
+                    </div>
+                    <div class="lead-stats">
+                        <div class="lead-stat-item"><div class="lead-stat-number">${data.new.toLocaleString()}</div><div class="lead-stat-label">🆕 New</div></div>
+                        <div class="lead-stat-item"><div class="lead-stat-number">${data.open.toLocaleString()}</div><div class="lead-stat-label">📞 Open</div></div>
+                        <div class="lead-stat-item"><div class="lead-stat-number">${data.meetingSet}</div><div class="lead-stat-label">✅ Meeting Set</div></div>
+                        <div class="lead-stat-item"><div class="lead-stat-number">${data.dnc}</div><div class="lead-stat-label">🚫 DNC</div></div>
+                        <div class="lead-stat-item"><div class="lead-stat-number">${data.invalid}</div><div class="lead-stat-label">⚠️ Invalid</div></div>
+                        <div class="lead-stat-item"><div class="lead-stat-number">${data.held}</div><div class="lead-stat-label">📌 Held</div></div>
+                    </div>
+                    <button class="dial-btn" data-campaign="${data.campaign}" data-zone="${zone}">📞 Start Dialing ${zone}</button>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+        
+        document.querySelectorAll('.dial-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                let zone = btn.getAttribute('data-zone');
+                let campaign = btn.getAttribute('data-campaign');
+                alert(`📞 Launching dialer for ${zone}\nCampaign: ${campaign}\n\n🔗 Integration ready for your VoIP system.`);
+            });
+        });
+    }
+
+    // Update last sync time
+    function updateSyncTime() {
+        let now = new Date();
+        document.getElementById('lastSyncTime').innerHTML = `🔄 Last sync: ${now.toLocaleTimeString()}`;
+    }
+
+    // Full refresh
+    function refreshAll() {
+        renderClocks();
+        renderBreaks();
+        renderPriority();
+        updateSyncTime();
+    }
+
+    // ========== INITIALIZATION ==========
+    // Request notification permission
+    if (Notification.permission !== "granted" && Notification.permission !== "denied") {
+        Notification.requestPermission();
+    }
+
+    // Theme toggle
+    document.getElementById('themeToggle').addEventListener('click', () => {
+        document.body.classList.toggle('light');
+    });
+
+    // Load leads
+    renderLeads();
+    
+    // Start refresh every second
+    refreshAll();
+    setInterval(refreshAll, 1000);
+</script>
+</body>
+</html>
