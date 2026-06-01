@@ -120,6 +120,7 @@
         .reminder-group { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
         .reminder-group input { flex: 1; padding: 12px 14px; border-radius: 40px; border: 1px solid rgba(0,0,0,0.2); background: white; font-size: 0.9rem; color: #1e293b; }
         .modal-submit { background: linear-gradient(135deg, #f59e0b, #e67e22); width: 100%; padding: 14px; border: none; border-radius: 40px; color: white; font-weight: 700; cursor: pointer; font-size: 1rem; }
+        .priority-details { font-size: 0.7rem; margin-top: 12px; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 16px; }
     </style>
 </head>
 <body class="dark">
@@ -145,6 +146,7 @@
             <div id="priorityReason" style="font-size:0.85rem; opacity:0.8;">Analyzing timezones...</div>
             <div class="confidence-meter"><div class="confidence-fill" id="confidenceFill"></div></div>
             <div id="nextBestWindow" style="margin-top: 12px; font-size:0.75rem; background:rgba(255,255,255,0.05); padding:10px; border-radius:20px;"></div>
+            <div class="priority-details" id="priorityDetails"></div>
         </div>
         <div class="glass-card">
             <div class="card-header"><span class="card-title">☕ BREAK SCHEDULE (PHT)</span><span id="nextBreakCountdown" style="font-size:0.7rem;">--</span></div>
@@ -156,7 +158,6 @@
             <button id="openModalBtn" class="add-note-inline">➕ Add New Sticky Note</button>
         </div>
     </div>
-    <!-- Appointment Tracker Card -->
     <div class="glass-card" style="margin-bottom: 28px;">
         <div class="card-header"><span class="card-title">📊 APPOINTMENT TRACKER</span><span id="achievementBadge" style="font-size:0.7rem;">🎯 Track your progress</span></div>
         <div class="appointment-stats">
@@ -168,7 +169,7 @@
     </div>
     <div class="clocks-scroll" id="clocksContainer"></div>
     <div class="leads-grid" id="leadsContainer"></div>
-    <div class="footer">🔒 Appointment Tracker · Editable Sticky Notes · Goal Notifications · Opens Campaign in New Tab</div>
+    <div class="footer">🔒 Appointment Tracker · Editable Sticky Notes · Priority Engine (Accurate Timezone Detection)</div>
 </div>
 
 <!-- Note Modal -->
@@ -178,71 +179,445 @@
 <div id="calendarModal" class="modal-overlay"><div class="modal-content" style="max-width: 600px;"><div class="modal-header"><h3>📅 Appointment Calendar</h3><button class="close-modal" id="closeCalendarModal">&times;</button></div><div id="calendarMonthYear" style="text-align:center; font-weight:700; margin-bottom:10px;"></div><div class="calendar-grid" id="calendarGrid"></div><div class="appointment-input-group"><input type="number" id="selectedAppointmentCount" min="0" step="1" placeholder="Appointments for selected date"><button id="saveAppointmentBtn" class="save-appointment-btn">Save</button></div><div class="goal-settings"><h4 style="margin-bottom:12px;">⚙️ Set Your Goals</h4><div class="goal-row"><label>Daily Goal:</label><input type="number" id="goalDaily" min="1" step="1"><span style="font-size:0.7rem;">(min 3)</span></div><div class="goal-row"><label>Weekly Goal:</label><input type="number" id="goalWeekly" min="1" step="1"><span style="font-size:0.7rem;">(min 15)</span></div><div class="goal-row"><label>Monthly Goal:</label><input type="number" id="goalMonthly" min="1" step="1"><span style="font-size:0.7rem;">(min 60)</span></div><button id="updateGoalsBtn" class="update-goals-btn">Update Goals</button></div></div></div>
 
 <script>
-    // ======================== CORE LOGIC ========================
-    const timezones = [{name:"PHT",city:"Manila",tz:"Asia/Manila",abbr:"PHT",region:"base"},{name:"ET",city:"New York",tz:"America/New_York",abbr:"ET",region:"us"},{name:"CT",city:"Chicago",tz:"America/Chicago",abbr:"CT",region:"us"},{name:"MT",city:"Denver",tz:"America/Denver",abbr:"MT",region:"us"},{name:"PT",city:"Los Angeles",tz:"America/Los_Angeles",abbr:"PT",region:"us"}];
-    const breaks = [{name:"Break 1",startHour:23,startMin:0,endHour:23,endMin:15,display:"11:00 PM – 11:15 PM",emoji:"☕"},{name:"Lunch",startHour:1,startMin:0,endHour:2,endMin:0,display:"1:00 AM – 2:00 AM",emoji:"🍱"},{name:"Break 2",startHour:4,startMin:0,endHour:4,endMin:15,display:"4:00 AM – 4:15 AM",emoji:"☕"}];
-    const leadData = { "CT":{leads:3608,new:2466,open:1140,meetingSet:2,color:"#f39c12",region:"Texas",campaign:"texas"}, "ET":{leads:7465,new:5425,open:2040,meetingSet:0,color:"#e74c3c",region:"Eastern",campaign:"eastern"}, "MT":{leads:750,new:529,open:221,meetingSet:0,color:"#2ecc71",region:"Mountain",campaign:"mountain"}, "PT":{leads:2682,new:1994,open:688,meetingSet:0,color:"#3498db",region:"Pacific",campaign:"pacific"} };
-    function getDateObjInZone(tz){return new Date(new Date().toLocaleString("en-US",{timeZone:tz}));}
-    function getHourInZone(tz){return getDateObjInZone(tz).getHours();}
-    function getPHTMinutes(){let d=getDateObjInZone("Asia/Manila");return d.getHours()*60+d.getMinutes();}
-    function isShiftActive(){let h=getHourInZone("Asia/Manila");return h>=9&&h<18;}
-    function getActiveBreak(){let now=getPHTMinutes();for(let b of breaks){let s=b.startHour*60+b.startMin,e=b.endHour*60+b.endMin;if(now>=s&&now<e)return b;}return null;}
-    function getNextBreak(){let now=getPHTMinutes(),minDiff=Infinity,next=null;for(let b of breaks){let s=b.startHour*60+b.startMin,diff=s-now;if(diff>0&&diff<minDiff){minDiff=diff;next=b;}}return next?{break:next,minutes:minDiff}:null;}
-    function getPriorityZone(){let us=timezones.filter(t=>t.region==="us"),candidates=[];for(let t of us){let h=getHourInZone(t.tz);if(h>=9&&h<17)candidates.push({zone:t.name,hour:h,tz:t.tz});}if(candidates.length===0)return{zone:null,reason:"All US zones outside business hours.",suggestion:"Best window: 5-6PM PHT",confidence:0};candidates.sort((a,b)=>a.hour-b.hour);let best=candidates[0];let conf=Math.min(95,Math.max(30,100-(best.hour-9)*10));return{zone:best.zone,reason:`${best.zone} in business hours (${best.hour}:00)`,suggestion:`Prioritize ${best.zone} leads`,confidence:conf};}
-    function renderClocks(){let html='';for(let tz of timezones){let d=getDateObjInZone(tz.tz);let timeStr=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true});let isBiz=(d.getHours()>=9&&d.getHours()<17);html+=`<div class="clock-card"><div>${tz.abbr} · ${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div><div class="time-digital">${timeStr}</div><div><span class="business-status ${isBiz?'status-open':'status-closed'}">${isBiz?'🟢 Business Hours':'🔴 Off Hours'}</span></div></div>`;}document.getElementById('clocksContainer').innerHTML=html;}
-    function renderBreaks(){let active=getActiveBreak(),next=getNextBreak();let html='';for(let b of breaks){let isActive=active?.name===b.name;html+=`<div class="break-row ${isActive?'active-break':''}"><span class="break-time-badge">${b.display}</span><span>${b.emoji} ${b.name}</span>${isActive?'<span style="margin-left:auto;">🔔 NOW</span>':''}</div>`;}document.getElementById('breakList').innerHTML=html;if(next)document.getElementById('nextBreakCountdown').innerHTML=`⏰ Next: ${next.break.name} in ${Math.floor(next.minutes/60)}h ${next.minutes%60}m`;else document.getElementById('nextBreakCountdown').innerHTML='✅ No more breaks';if(active&&!window._lastBreakNotified&&Notification.permission==='granted'){new Notification("Break Time!",{body:`${active.name} now`});window._lastBreakNotified=true;setTimeout(()=>window._lastBreakNotified=false,60000);}}
-    function renderPriority(){let p=getPriorityZone();let active=isShiftActive();document.getElementById('shiftStatus').innerHTML=active?"🟢 SHIFT ACTIVE (9AM-6PM PHT)":"⚫ OFF SHIFT";if(p.zone){document.getElementById('priorityZone').innerHTML=`🎯 ${p.zone} FIRST`;document.getElementById('priorityReason').innerHTML=p.reason;document.getElementById('nextBestWindow').innerHTML=`💡 ${p.suggestion}`;document.getElementById('priorityConfidence').innerHTML=`Confidence: ${Math.round(p.confidence)}%`;document.getElementById('confidenceFill').style.width=`${p.confidence}%`;}else{document.getElementById('priorityZone').innerHTML=`📋 PREP MODE`;document.getElementById('confidenceFill').style.width='20%';}}
-    function renderLeads(){let html='';for(let[zone,data]of Object.entries(leadData)){html+=`<div class="lead-card"><div class="lead-header" style="background:linear-gradient(135deg,${data.color},${data.color}aa)"><div class="lead-zone">📍 ${zone} · ${data.region}</div><div>${data.leads.toLocaleString()} leads</div></div><div class="lead-stats"><div><div class="lead-stat-number">${data.new.toLocaleString()}</div><div>🆕 New</div></div><div><div class="lead-stat-number">${data.open.toLocaleString()}</div><div>📞 Open</div></div><div><div class="lead-stat-number">${data.meetingSet}</div><div>✅ Meeting</div></div></div><button class="dial-btn" data-zone="${zone}">📞 Start Dialing ${zone}</button></div>`;}document.getElementById('leadsContainer').innerHTML=html;document.querySelectorAll('.dial-btn').forEach(btn=>{btn.addEventListener('click',(e)=>{window.open('https://sales.regen-digital.com/campaigns', '_blank');});});}
-    function updateSyncTime(){document.getElementById('lastSyncTime').innerHTML=`🔄 Last sync: ${new Date().toLocaleTimeString()}`;document.getElementById('globalDate').innerHTML=`📅 ${new Date().toLocaleDateString()}`;let total=Object.values(leadData).reduce((s,l)=>s+l.leads,0);document.getElementById('totalLeadsMetric').innerHTML=`📊 Total Leads: ${total.toLocaleString()}`;}
+    // ======================== CORE LOGIC WITH ENHANCED PRIORITY ========================
+    const timezones = [
+        { name: "PHT", city: "Manila", tz: "Asia/Manila", abbr: "PHT", region: "base", businessStart: 9, businessEnd: 18 },
+        { name: "ET", city: "New York", tz: "America/New_York", abbr: "ET", region: "us", businessStart: 9, businessEnd: 17 },
+        { name: "CT", city: "Chicago", tz: "America/Chicago", abbr: "CT", region: "us", businessStart: 9, businessEnd: 17 },
+        { name: "MT", city: "Denver", tz: "America/Denver", abbr: "MT", region: "us", businessStart: 9, businessEnd: 17 },
+        { name: "PT", city: "Los Angeles", tz: "America/Los_Angeles", abbr: "PT", region: "us", businessStart: 9, businessEnd: 17 }
+    ];
+
+    const breaks = [
+        { name: "Break 1", startHour: 23, startMin: 0, endHour: 23, endMin: 15, display: "11:00 PM – 11:15 PM", emoji: "☕" },
+        { name: "Lunch", startHour: 1, startMin: 0, endHour: 2, endMin: 0, display: "1:00 AM – 2:00 AM", emoji: "🍱" },
+        { name: "Break 2", startHour: 4, startMin: 0, endHour: 4, endMin: 15, display: "4:00 AM – 4:15 AM", emoji: "☕" }
+    ];
+
+    const leadData = { 
+        "CT": { leads: 3608, new: 2466, open: 1140, meetingSet: 2, color: "#f39c12", region: "Texas", campaign: "texas" }, 
+        "ET": { leads: 7465, new: 5425, open: 2040, meetingSet: 0, color: "#e74c3c", region: "Eastern", campaign: "eastern" }, 
+        "MT": { leads: 750, new: 529, open: 221, meetingSet: 0, color: "#2ecc71", region: "Mountain", campaign: "mountain" }, 
+        "PT": { leads: 2682, new: 1994, open: 688, meetingSet: 0, color: "#3498db", region: "Pacific", campaign: "pacific" } 
+    };
+
+    // Enhanced timezone helper functions
+    function getCurrentTimeInZone(timezoneName) {
+        try {
+            return new Date(new Date().toLocaleString("en-US", { timeZone: timezoneName }));
+        } catch(e) {
+            return new Date();
+        }
+    }
+
+    function getHourInZone(timezoneName) {
+        return getCurrentTimeInZone(timezoneName).getHours();
+    }
+
+    function getMinuteInZone(timezoneName) {
+        return getCurrentTimeInZone(timezoneName).getMinutes();
+    }
+
+    function getFormattedTimeInZone(timezoneName) {
+        let d = getCurrentTimeInZone(timezoneName);
+        return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+    }
+
+    function getPHTMinutes() {
+        let d = getCurrentTimeInZone("Asia/Manila");
+        return d.getHours() * 60 + d.getMinutes();
+    }
+
+    function isShiftActive() {
+        let h = getHourInZone("Asia/Manila");
+        return h >= 9 && h < 18;
+    }
+
+    function getActiveBreak() {
+        let now = getPHTMinutes();
+        for (let b of breaks) {
+            let s = b.startHour * 60 + b.startMin;
+            let e = b.endHour * 60 + b.endMin;
+            if (now >= s && now < e) return b;
+        }
+        return null;
+    }
+
+    function getNextBreak() {
+        let now = getPHTMinutes();
+        let minDiff = Infinity, next = null;
+        for (let b of breaks) {
+            let s = b.startHour * 60 + b.startMin;
+            let diff = s - now;
+            if (diff > 0 && diff < minDiff) {
+                minDiff = diff;
+                next = b;
+            }
+        }
+        return next ? { break: next, minutes: minDiff } : null;
+    }
+
+    // ENHANCED PRIORITY ENGINE - More accurate and detailed
+    function getPriorityZone() {
+        const usZones = timezones.filter(t => t.region === "us");
+        const activeZones = [];
+        
+        for (let zone of usZones) {
+            const currentHour = getHourInZone(zone.tz);
+            const currentMinute = getMinuteInZone(zone.tz);
+            const currentTimeMinutes = currentHour * 60 + currentMinute;
+            const businessStartMinutes = zone.businessStart * 60;
+            const businessEndMinutes = zone.businessEnd * 60;
+            const isBusinessHours = currentTimeMinutes >= businessStartMinutes && currentTimeMinutes < businessEndMinutes;
+            
+            if (isBusinessHours) {
+                // Calculate how deep into business hours (0 = just opened, 480 = just closing)
+                const minutesIntoSession = currentTimeMinutes - businessStartMinutes;
+                const totalSessionMinutes = businessEndMinutes - businessStartMinutes;
+                const sessionProgress = minutesIntoSession / totalSessionMinutes;
+                
+                // Priority score: earlier in the day = higher priority (more responsive)
+                // Also consider zones that are about to close (emergency priority)
+                let priorityScore = 100 - (sessionProgress * 60); // Higher score for earlier hours
+                
+                // If zone is about to close within 60 minutes, boost priority
+                const minutesUntilClose = businessEndMinutes - currentTimeMinutes;
+                if (minutesUntilClose > 0 && minutesUntilClose <= 60) {
+                    priorityScore += 30; // Boost for closing soon
+                }
+                
+                activeZones.push({
+                    zone: zone.name,
+                    hour: currentHour,
+                    minute: currentMinute,
+                    formattedTime: getFormattedTimeInZone(zone.tz),
+                    tz: zone.tz,
+                    priorityScore: priorityScore,
+                    minutesUntilClose: minutesUntilClose
+                });
+            }
+        }
+        
+        if (activeZones.length === 0) {
+            // Find the zone that opens soonest for suggestion
+            let soonestZone = null;
+            let minMinutesUntilOpen = Infinity;
+            for (let zone of usZones) {
+                const currentHour = getHourInZone(zone.tz);
+                const currentMinute = getMinuteInZone(zone.tz);
+                let minutesUntilOpen = 0;
+                if (currentHour < zone.businessStart) {
+                    minutesUntilOpen = (zone.businessStart - currentHour) * 60 - currentMinute;
+                } else if (currentHour >= zone.businessEnd) {
+                    minutesUntilOpen = (24 - currentHour + zone.businessStart) * 60 - currentMinute;
+                }
+                if (minutesUntilOpen > 0 && minutesUntilOpen < minMinutesUntilOpen) {
+                    minMinutesUntilOpen = minutesUntilOpen;
+                    soonestZone = zone;
+                }
+            }
+            return {
+                zone: null,
+                reason: "All US zones are currently outside business hours (9AM-5PM local time).",
+                suggestion: soonestZone ? `${soonestZone.name} opens in ${Math.floor(minMinutesUntilOpen/60)}h ${minMinutesUntilOpen%60}m. Best to prepare now.` : "All zones closed until tomorrow morning.",
+                confidence: 15
+            };
+        }
+        
+        // Sort by priority score (higher = better)
+        activeZones.sort((a, b) => b.priorityScore - a.priorityScore);
+        const best = activeZones[0];
+        
+        // Calculate confidence based on time of day
+        let confidence = 85;
+        if (best.hour === 9) confidence = 95;
+        else if (best.hour === 10) confidence = 92;
+        else if (best.hour === 11) confidence = 88;
+        else if (best.hour === 12) confidence = 85;
+        else if (best.hour === 13) confidence = 80;
+        else if (best.hour === 14) confidence = 75;
+        else if (best.hour === 15) confidence = 70;
+        else if (best.hour >= 16) confidence = 65;
+        
+        let priorityMessage = "";
+        if (best.minutesUntilClose <= 60) {
+            priorityMessage = ` ⚠️ Closes in ${best.minutesUntilClose} min - URGENT!`;
+        } else if (best.hour < 11) {
+            priorityMessage = " 🌅 Early bird window - high response rate expected!";
+        } else {
+            priorityMessage = " 📞 Good window for calls.";
+        }
+        
+        return {
+            zone: best.zone,
+            time: best.formattedTime,
+            reason: `${best.zone} is currently at ${best.formattedTime} local — within business hours.${priorityMessage}`,
+            suggestion: `Focus on ${best.zone} leads now. ${best.minutesUntilClose > 0 && best.minutesUntilClose <= 120 ? `They close at ${best.hour+1}:00 PM local.` : "Great time to reach decision makers."}`,
+            confidence: confidence,
+            details: activeZones.map(z => `${z.zone}: ${z.formattedTime}`).join(" | ")
+        };
+    }
+
+    function renderClocks() {
+        let html = '';
+        for (let tz of timezones) {
+            let d = getCurrentTimeInZone(tz.tz);
+            let timeStr = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
+            let hour = d.getHours();
+            let isBiz = (hour >= tz.businessStart && hour < tz.businessEnd);
+            html += `<div class="clock-card"><div>${tz.abbr} · ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</div><div class="time-digital">${timeStr}</div><div><span class="business-status ${isBiz ? 'status-open' : 'status-closed'}">${isBiz ? '🟢 Business Hours' : '🔴 Off Hours'}</span></div></div>`;
+        }
+        document.getElementById('clocksContainer').innerHTML = html;
+    }
+
+    function renderBreaks() {
+        let active = getActiveBreak(), next = getNextBreak();
+        let html = '';
+        for (let b of breaks) {
+            let isActive = active?.name === b.name;
+            html += `<div class="break-row ${isActive ? 'active-break' : ''}"><span class="break-time-badge">${b.display}</span><span>${b.emoji} ${b.name}</span>${isActive ? '<span style="margin-left:auto;">🔔 NOW</span>' : ''}</div>`;
+        }
+        document.getElementById('breakList').innerHTML = html;
+        if (next) document.getElementById('nextBreakCountdown').innerHTML = `⏰ Next: ${next.break.name} in ${Math.floor(next.minutes / 60)}h ${next.minutes % 60}m`;
+        else document.getElementById('nextBreakCountdown').innerHTML = '✅ No more breaks';
+        if (active && !window._lastBreakNotified && Notification.permission === 'granted') {
+            new Notification("Break Time!", { body: `${active.name} now` });
+            window._lastBreakNotified = true;
+            setTimeout(() => window._lastBreakNotified = false, 60000);
+        }
+    }
+
+    function renderPriority() {
+        let p = getPriorityZone();
+        let active = isShiftActive();
+        document.getElementById('shiftStatus').innerHTML = active ? "🟢 SHIFT ACTIVE (9AM-6PM PHT)" : "⚫ OFF SHIFT";
+        
+        if (p.zone) {
+            document.getElementById('priorityZone').innerHTML = `🎯 ${p.zone} FIRST`;
+            document.getElementById('priorityReason').innerHTML = p.reason;
+            document.getElementById('nextBestWindow').innerHTML = `💡 ${p.suggestion}`;
+            document.getElementById('priorityConfidence').innerHTML = `Confidence: ${Math.round(p.confidence)}%`;
+            document.getElementById('confidenceFill').style.width = `${p.confidence}%`;
+            document.getElementById('priorityDetails').innerHTML = `📊 Active zones: ${p.details || p.zone}`;
+        } else {
+            document.getElementById('priorityZone').innerHTML = `📋 PREP MODE`;
+            document.getElementById('priorityReason').innerHTML = p.reason;
+            document.getElementById('nextBestWindow').innerHTML = `💡 ${p.suggestion}`;
+            document.getElementById('priorityConfidence').innerHTML = `Confidence: Low`;
+            document.getElementById('confidenceFill').style.width = `15%`;
+            document.getElementById('priorityDetails').innerHTML = `⏰ All US zones closed. Check back during business hours.`;
+        }
+    }
+
+    function renderLeads() {
+        let html = '';
+        for (let [zone, data] of Object.entries(leadData)) {
+            html += `<div class="lead-card"><div class="lead-header" style="background:linear-gradient(135deg,${data.color},${data.color}aa)"><div class="lead-zone">📍 ${zone} · ${data.region}</div><div>${data.leads.toLocaleString()} leads</div></div><div class="lead-stats"><div><div class="lead-stat-number">${data.new.toLocaleString()}</div><div>🆕 New</div></div><div><div class="lead-stat-number">${data.open.toLocaleString()}</div><div>📞 Open</div></div><div><div class="lead-stat-number">${data.meetingSet}</div><div>✅ Meeting</div></div></div><button class="dial-btn" data-zone="${zone}">📞 Start Dialing ${zone}</button></div>`;
+        }
+        document.getElementById('leadsContainer').innerHTML = html;
+        document.querySelectorAll('.dial-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                window.open('https://sales.regen-digital.com/campaigns', '_blank');
+            });
+        });
+    }
+
+    function updateSyncTime() {
+        document.getElementById('lastSyncTime').innerHTML = `🔄 Last sync: ${new Date().toLocaleTimeString()}`;
+        document.getElementById('globalDate').innerHTML = `📅 ${new Date().toLocaleDateString()}`;
+        let total = Object.values(leadData).reduce((s, l) => s + l.leads, 0);
+        document.getElementById('totalLeadsMetric').innerHTML = `📊 Total Leads: ${total.toLocaleString()}`;
+    }
 
     // ======================== STICKY NOTES WITH EDIT ========================
     let notesArray = [];
-    function saveNotes(){localStorage.setItem('shiftpro_notes_data',JSON.stringify(notesArray));}
-    function loadNotes(){let stored=localStorage.getItem('shiftpro_notes_data');if(stored){notesArray=JSON.parse(stored);let now=Date.now();notesArray=notesArray.filter(n=>!n.reminderTimestamp||n.reminderTimestamp>now-86400000);saveNotes();}else{notesArray=[];}renderNotesList();}
-    function addOrUpdateNote(id,text,reminderTimestamp){if(!text.trim())return false;if(id&&notesArray.find(n=>n.id==id)){notesArray=notesArray.map(n=>n.id==id?{...n,text:text.trim(),reminderTimestamp:reminderTimestamp}:n);}else{notesArray.unshift({id:Date.now()+Math.random(),text:text.trim(),reminderTimestamp:reminderTimestamp,createdAt:Date.now(),notified:false});}saveNotes();renderNotesList();return true;}
-    function deleteNote(id){notesArray=notesArray.filter(n=>n.id!=id);saveNotes();renderNotesList();}
-    function checkReminders(){let now=Date.now(),updates=false;notesArray.forEach(n=>{if(n.reminderTimestamp&&n.reminderTimestamp<=now&&!n.notified){n.notified=true;updates=true;if(Notification.permission==='granted')new Notification("⏰ Reminder",{body:n.text.substring(0,100)});}});if(updates){saveNotes();renderNotesList();}}
-    function escapeHtml(str){return str.replace(/[&<>]/g,m=>m==='&'?'&amp;':m==='<'?'&lt;':'&gt;');}
-    function renderNotesList(){let container=document.getElementById('notesListContainer'),countSpan=document.getElementById('notesCountBadge');if(!container)return;if(notesArray.length===0){container.innerHTML='<div class="empty-notes">📝 No sticky notes. Click below to add!</div>';if(countSpan)countSpan.innerText='0';return;}if(countSpan)countSpan.innerText=notesArray.length;let html='',now=Date.now();for(let note of notesArray){let reminderHtml=note.reminderTimestamp?`<div class="reminder-badge">🔔 ${new Date(note.reminderTimestamp).toLocaleString()}</div>`:'<div class="reminder-badge" style="background:#6c757d;">📌 No reminder</div>';html+=`<div class="note-card" data-id="${note.id}"><div class="note-actions"><button class="note-btn edit-note-btn" data-id="${note.id}" data-text="${escapeHtml(note.text)}" data-reminder="${note.reminderTimestamp||''}">✏️</button><button class="note-btn delete-note-btn" data-id="${note.id}">🗑️</button></div><div class="note-text">${escapeHtml(note.text)}</div><div class="note-meta"><span>📅 ${new Date(note.createdAt).toLocaleString()}</span>${reminderHtml}</div></div>`;}container.innerHTML=html;document.querySelectorAll('.delete-note-btn').forEach(btn=>btn.addEventListener('click',(e)=>{e.stopPropagation();deleteNote(parseFloat(btn.getAttribute('data-id')));}));document.querySelectorAll('.edit-note-btn').forEach(btn=>{btn.addEventListener('click',(e)=>{e.stopPropagation();let id=parseFloat(btn.getAttribute('data-id'));let text=btn.getAttribute('data-text');let reminder=btn.getAttribute('data-reminder');document.getElementById('editingNoteId').innerText=id;document.getElementById('modalNoteText').value=text;if(reminder&&reminder!='null'&&reminder!=''){let d=new Date(parseFloat(reminder));document.getElementById('modalReminderDate').value=d.toISOString().split('T')[0];document.getElementById('modalReminderTime').value=d.toTimeString().slice(0,5);}else{document.getElementById('modalReminderDate').value='';document.getElementById('modalReminderTime').value='';}document.getElementById('noteModal').classList.add('active');});});}
-    
+    function saveNotes() { localStorage.setItem('shiftpro_notes_data', JSON.stringify(notesArray)); }
+    function loadNotes() {
+        let stored = localStorage.getItem('shiftpro_notes_data');
+        if (stored) {
+            notesArray = JSON.parse(stored);
+            let now = Date.now();
+            notesArray = notesArray.filter(n => !n.reminderTimestamp || n.reminderTimestamp > now - 86400000);
+            saveNotes();
+        } else { notesArray = []; }
+        renderNotesList();
+    }
+    function addOrUpdateNote(id, text, reminderTimestamp) {
+        if (!text.trim()) return false;
+        if (id && notesArray.find(n => n.id == id)) {
+            notesArray = notesArray.map(n => n.id == id ? { ...n, text: text.trim(), reminderTimestamp: reminderTimestamp } : n);
+        } else {
+            notesArray.unshift({ id: Date.now() + Math.random(), text: text.trim(), reminderTimestamp: reminderTimestamp, createdAt: Date.now(), notified: false });
+        }
+        saveNotes(); renderNotesList(); return true;
+    }
+    function deleteNote(id) { notesArray = notesArray.filter(n => n.id != id); saveNotes(); renderNotesList(); }
+    function checkReminders() {
+        let now = Date.now(), updates = false;
+        notesArray.forEach(n => {
+            if (n.reminderTimestamp && n.reminderTimestamp <= now && !n.notified) {
+                n.notified = true; updates = true;
+                if (Notification.permission === 'granted') new Notification("⏰ Reminder", { body: n.text.substring(0, 100) });
+            }
+        });
+        if (updates) { saveNotes(); renderNotesList(); }
+    }
+    function escapeHtml(str) { return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;'); }
+    function renderNotesList() {
+        let container = document.getElementById('notesListContainer'), countSpan = document.getElementById('notesCountBadge');
+        if (!container) return;
+        if (notesArray.length === 0) { container.innerHTML = '<div class="empty-notes">📝 No sticky notes. Click below to add!</div>'; if (countSpan) countSpan.innerText = '0'; return; }
+        if (countSpan) countSpan.innerText = notesArray.length;
+        let html = '';
+        for (let note of notesArray) {
+            let reminderHtml = note.reminderTimestamp ? `<div class="reminder-badge">🔔 ${new Date(note.reminderTimestamp).toLocaleString()}</div>` : '<div class="reminder-badge" style="background:#6c757d;">📌 No reminder</div>';
+            html += `<div class="note-card" data-id="${note.id}"><div class="note-actions"><button class="note-btn edit-note-btn" data-id="${note.id}" data-text="${escapeHtml(note.text)}" data-reminder="${note.reminderTimestamp || ''}">✏️</button><button class="note-btn delete-note-btn" data-id="${note.id}">🗑️</button></div><div class="note-text">${escapeHtml(note.text)}</div><div class="note-meta"><span>📅 ${new Date(note.createdAt).toLocaleString()}</span>${reminderHtml}</div></div>`;
+        }
+        container.innerHTML = html;
+        document.querySelectorAll('.delete-note-btn').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); deleteNote(parseFloat(btn.getAttribute('data-id'))); }));
+        document.querySelectorAll('.edit-note-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                let id = parseFloat(btn.getAttribute('data-id'));
+                let text = btn.getAttribute('data-text');
+                let reminder = btn.getAttribute('data-reminder');
+                document.getElementById('editingNoteId').innerText = id;
+                document.getElementById('modalNoteText').value = text;
+                if (reminder && reminder != 'null' && reminder != '') {
+                    let d = new Date(parseFloat(reminder));
+                    document.getElementById('modalReminderDate').value = d.toISOString().split('T')[0];
+                    document.getElementById('modalReminderTime').value = d.toTimeString().slice(0, 5);
+                } else { document.getElementById('modalReminderDate').value = ''; document.getElementById('modalReminderTime').value = ''; }
+                document.getElementById('noteModal').classList.add('active');
+            });
+        });
+    }
+
     // ======================== APPOINTMENT TRACKER ========================
     let appointmentData = {};
     let goals = { daily: 3, weekly: 15, monthly: 60 };
-    function loadAppointments(){let stored=localStorage.getItem('shiftpro_appointments');if(stored)appointmentData=JSON.parse(stored);else appointmentData={};let goalStored=localStorage.getItem('shiftpro_goals');if(goalStored)goals=JSON.parse(goalStored);else{goals={daily:3,weekly:15,monthly:60};}updateAppointmentDisplay();}
-    function saveAppointments(){localStorage.setItem('shiftpro_appointments',JSON.stringify(appointmentData));localStorage.setItem('shiftpro_goals',JSON.stringify(goals));updateAppointmentDisplay();}
-    function getTodayKey(){return new Date().toISOString().split('T')[0];}
-    function getWeekKey(date){let d=new Date(date);let day=d.getDay();let start=new Date(d);start.setDate(d.getDate()-day+(day===0?-6:1));return start.toISOString().split('T')[0];}
-    function getMonthKey(date){return date.substring(0,7);}
-    function getDayTotal(dateKey){return appointmentData[dateKey]||0;}
-    function getWeekTotal(dateKey){let total=0;let startDate=new Date(dateKey);for(let i=0;i<7;i++){let d=new Date(startDate);d.setDate(startDate.getDate()+i);let key=d.toISOString().split('T')[0];total+=appointmentData[key]||0;}return total;}
-    function getMonthTotal(monthKey){let total=0;for(let[key,val]of Object.entries(appointmentData)){if(key.startsWith(monthKey))total+=val;}return total;}
-    function updateAppointmentDisplay(){let today=getTodayKey();let todayCount=getDayTotal(today);let weekStart=getWeekKey(new Date());let weekCount=getWeekTotal(weekStart);let monthKey=getMonthKey(today);let monthCount=getMonthTotal(monthKey);document.getElementById('todayCount').innerText=todayCount;document.getElementById('weekCount').innerText=weekCount;document.getElementById('monthCount').innerText=monthCount;document.getElementById('dailyGoalDisplay').innerHTML=`Goal: ${goals.daily}/day`;document.getElementById('weeklyGoalDisplay').innerHTML=`Goal: ${goals.weekly}/week`;document.getElementById('monthlyGoalDisplay').innerHTML=`Goal: ${goals.monthly}/month`;let dailyCard=document.getElementById('dailyStat');let weeklyCard=document.getElementById('weeklyStat');let monthlyCard=document.getElementById('monthlyStat');if(todayCount>=goals.daily)dailyCard.classList.add('achieved');else dailyCard.classList.remove('achieved');if(weekCount>=goals.weekly)weeklyCard.classList.add('achieved');else weeklyCard.classList.remove('achieved');if(monthCount>=goals.monthly)monthlyCard.classList.add('achieved');else monthlyCard.classList.remove('achieved');checkGoalAchievements(todayCount,weekCount,monthCount);}
-    let lastNotified={daily:0,weekly:0,monthly:0};
-    function checkGoalAchievements(daily,weekly,monthly){let now=Date.now();if(daily>=goals.daily&&lastNotified.daily<Date.now()-86400000){if(Notification.permission==='granted')new Notification("🎉 Daily Goal Achieved!",{body:`You've reached ${daily}/${goals.daily} appointments today!`});lastNotified.daily=Date.now();}if(weekly>=goals.weekly&&lastNotified.weekly<Date.now()-86400000){if(Notification.permission==='granted')new Notification("🎉 Weekly Goal Achieved!",{body:`${weekly}/${goals.weekly} appointments this week!`});lastNotified.weekly=Date.now();}if(monthly>=goals.monthly&&lastNotified.monthly<Date.now()-86400000){if(Notification.permission==='granted')new Notification("🎉 Monthly Goal Achieved!",{body:`${monthly}/${goals.monthly} appointments this month!`});lastNotified.monthly=Date.now();}}
-    function setAppointment(dateKey,count){if(count<0)count=0;appointmentData[dateKey]=count;saveAppointments();updateAppointmentDisplay();}
+    function loadAppointments() {
+        let stored = localStorage.getItem('shiftpro_appointments');
+        if (stored) appointmentData = JSON.parse(stored); else appointmentData = {};
+        let goalStored = localStorage.getItem('shiftpro_goals');
+        if (goalStored) goals = JSON.parse(goalStored); else goals = { daily: 3, weekly: 15, monthly: 60 };
+        updateAppointmentDisplay();
+    }
+    function saveAppointments() { localStorage.setItem('shiftpro_appointments', JSON.stringify(appointmentData)); localStorage.setItem('shiftpro_goals', JSON.stringify(goals)); updateAppointmentDisplay(); }
+    function getTodayKey() { return new Date().toISOString().split('T')[0]; }
+    function getWeekKey(date) { let d = new Date(date); let day = d.getDay(); let start = new Date(d); start.setDate(d.getDate() - day + (day === 0 ? -6 : 1)); return start.toISOString().split('T')[0]; }
+    function getMonthKey(date) { return date.substring(0, 7); }
+    function getDayTotal(dateKey) { return appointmentData[dateKey] || 0; }
+    function getWeekTotal(dateKey) { let total = 0; let startDate = new Date(dateKey); for (let i = 0; i < 7; i++) { let d = new Date(startDate); d.setDate(startDate.getDate() + i); let key = d.toISOString().split('T')[0]; total += appointmentData[key] || 0; } return total; }
+    function getMonthTotal(monthKey) { let total = 0; for (let [key, val] of Object.entries(appointmentData)) { if (key.startsWith(monthKey)) total += val; } return total; }
+    function updateAppointmentDisplay() {
+        let today = getTodayKey(); let todayCount = getDayTotal(today);
+        let weekStart = getWeekKey(new Date()); let weekCount = getWeekTotal(weekStart);
+        let monthKey = getMonthKey(today); let monthCount = getMonthTotal(monthKey);
+        document.getElementById('todayCount').innerText = todayCount;
+        document.getElementById('weekCount').innerText = weekCount;
+        document.getElementById('monthCount').innerText = monthCount;
+        document.getElementById('dailyGoalDisplay').innerHTML = `Goal: ${goals.daily}/day`;
+        document.getElementById('weeklyGoalDisplay').innerHTML = `Goal: ${goals.weekly}/week`;
+        document.getElementById('monthlyGoalDisplay').innerHTML = `Goal: ${goals.monthly}/month`;
+        let dailyCard = document.getElementById('dailyStat'), weeklyCard = document.getElementById('weeklyStat'), monthlyCard = document.getElementById('monthlyStat');
+        if (todayCount >= goals.daily) dailyCard.classList.add('achieved'); else dailyCard.classList.remove('achieved');
+        if (weekCount >= goals.weekly) weeklyCard.classList.add('achieved'); else weeklyCard.classList.remove('achieved');
+        if (monthCount >= goals.monthly) monthlyCard.classList.add('achieved'); else monthlyCard.classList.remove('achieved');
+        checkGoalAchievements(todayCount, weekCount, monthCount);
+    }
+    let lastNotified = { daily: 0, weekly: 0, monthly: 0 };
+    function checkGoalAchievements(daily, weekly, monthly) {
+        if (daily >= goals.daily && lastNotified.daily < Date.now() - 86400000) {
+            if (Notification.permission === 'granted') new Notification("🎉 Daily Goal Achieved!", { body: `You've reached ${daily}/${goals.daily} appointments today!` });
+            lastNotified.daily = Date.now();
+        }
+        if (weekly >= goals.weekly && lastNotified.weekly < Date.now() - 86400000) {
+            if (Notification.permission === 'granted') new Notification("🎉 Weekly Goal Achieved!", { body: `${weekly}/${goals.weekly} appointments this week!` });
+            lastNotified.weekly = Date.now();
+        }
+        if (monthly >= goals.monthly && lastNotified.monthly < Date.now() - 86400000) {
+            if (Notification.permission === 'granted') new Notification("🎉 Monthly Goal Achieved!", { body: `${monthly}/${goals.monthly} appointments this month!` });
+            lastNotified.monthly = Date.now();
+        }
+    }
+    function setAppointment(dateKey, count) { if (count < 0) count = 0; appointmentData[dateKey] = count; saveAppointments(); updateAppointmentDisplay(); }
     
-    let selectedDate=null;
-    function renderCalendar(year,month){let firstDay=new Date(year,month,1);let lastDay=new Date(year,month+1,0);let startDay=firstDay.getDay();let html='<div style="display:contents;">';for(let i=0;i<startDay;i++)html+=`<div class="calendar-day"></div>`;for(let d=1;d<=lastDay.getDate();d++){let dateKey=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;let count=appointmentData[dateKey]||0;let isToday=dateKey===getTodayKey();html+=`<div class="calendar-day ${selectedDate===dateKey?'selected':''}" data-date="${dateKey}"><div class="day-num">${d}${isToday?' 🟢':''}</div><div class="app-count">${count} appt</div></div>`;}html+='</div>';document.getElementById('calendarGrid').innerHTML=html;document.querySelectorAll('.calendar-day[data-date]').forEach(el=>{el.addEventListener('click',()=>{selectedDate=el.getAttribute('data-date');document.getElementById('selectedAppointmentCount').value=appointmentData[selectedDate]||0;renderCalendar(year,month);});});}
-    function openCalendarModal(){let today=new Date();let year=today.getFullYear(),month=today.getMonth();selectedDate=getTodayKey();document.getElementById('calendarMonthYear').innerHTML=`${year}年 ${month+1}月`;renderCalendar(year,month);document.getElementById('selectedAppointmentCount').value=appointmentData[selectedDate]||0;document.getElementById('calendarModal').classList.add('active');}
+    let selectedDate = null;
+    function renderCalendar(year, month) {
+        let firstDay = new Date(year, month, 1), lastDay = new Date(year, month + 1, 0), startDay = firstDay.getDay();
+        let html = '<div style="display:contents;">';
+        for (let i = 0; i < startDay; i++) html += `<div class="calendar-day"></div>`;
+        for (let d = 1; d <= lastDay.getDate(); d++) {
+            let dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            let count = appointmentData[dateKey] || 0;
+            let isToday = dateKey === getTodayKey();
+            html += `<div class="calendar-day ${selectedDate === dateKey ? 'selected' : ''}" data-date="${dateKey}"><div class="day-num">${d}${isToday ? ' 🟢' : ''}</div><div class="app-count">${count} appt</div></div>`;
+        }
+        html += '</div>';
+        document.getElementById('calendarGrid').innerHTML = html;
+        document.querySelectorAll('.calendar-day[data-date]').forEach(el => {
+            el.addEventListener('click', () => {
+                selectedDate = el.getAttribute('data-date');
+                document.getElementById('selectedAppointmentCount').value = appointmentData[selectedDate] || 0;
+                renderCalendar(year, month);
+            });
+        });
+    }
+    function openCalendarModal() {
+        let today = new Date(); let year = today.getFullYear(), month = today.getMonth();
+        selectedDate = getTodayKey();
+        document.getElementById('calendarMonthYear').innerHTML = `${year}年 ${month + 1}月`;
+        renderCalendar(year, month);
+        document.getElementById('selectedAppointmentCount').value = appointmentData[selectedDate] || 0;
+        document.getElementById('calendarModal').classList.add('active');
+    }
     
     // Modal Controls
-    const noteModal=document.getElementById('noteModal'),calendarModalElem=document.getElementById('calendarModal');
-    document.getElementById('openModalBtn').addEventListener('click',()=>{document.getElementById('editingNoteId').innerText='';document.getElementById('modalNoteText').value='';document.getElementById('modalReminderDate').value='';document.getElementById('modalReminderTime').value='';noteModal.classList.add('active');});
-    document.getElementById('closeNoteModal').addEventListener('click',()=>noteModal.classList.remove('active'));
-    document.getElementById('modalSubmitBtn').addEventListener('click',()=>{let text=document.getElementById('modalNoteText').value.trim();let reminder=null;if(document.getElementById('modalReminderDate').value&&document.getElementById('modalReminderTime').value){let dt=new Date(`${document.getElementById('modalReminderDate').value}T${document.getElementById('modalReminderTime').value}:00`);if(dt.getTime()>Date.now())reminder=dt.getTime();}let editId=document.getElementById('editingNoteId').innerText;if(editId)addOrUpdateNote(parseFloat(editId),text,reminder);else addOrUpdateNote(null,text,reminder);noteModal.classList.remove('active');});
-    document.getElementById('appointmentTrackerBtn').addEventListener('click',openCalendarModal);
-    document.getElementById('openCalendarBtn').addEventListener('click',openCalendarModal);
-    document.getElementById('closeCalendarModal').addEventListener('click',()=>calendarModalElem.classList.remove('active'));
-    document.getElementById('saveAppointmentBtn').addEventListener('click',()=>{if(selectedDate){let count=parseInt(document.getElementById('selectedAppointmentCount').value)||0;setAppointment(selectedDate,count);openCalendarModal();}});
-    document.getElementById('updateGoalsBtn').addEventListener('click',()=>{let newDaily=Math.max(3,parseInt(document.getElementById('goalDaily').value)||3);let newWeekly=Math.max(15,parseInt(document.getElementById('goalWeekly').value)||15);let newMonthly=Math.max(60,parseInt(document.getElementById('goalMonthly').value)||60);goals={daily:newDaily,weekly:newWeekly,monthly:newMonthly};saveAppointments();updateAppointmentDisplay();alert(`Goals updated! Daily:${newDaily}, Weekly:${newWeekly}, Monthly:${newMonthly}`);calendarModalElem.classList.remove('active');});
-    document.getElementById('goalDaily').value=goals.daily;document.getElementById('goalWeekly').value=goals.weekly;document.getElementById('goalMonthly').value=goals.monthly;
+    const noteModal = document.getElementById('noteModal'), calendarModalElem = document.getElementById('calendarModal');
+    document.getElementById('openModalBtn').addEventListener('click', () => { document.getElementById('editingNoteId').innerText = ''; document.getElementById('modalNoteText').value = ''; document.getElementById('modalReminderDate').value = ''; document.getElementById('modalReminderTime').value = ''; noteModal.classList.add('active'); });
+    document.getElementById('closeNoteModal').addEventListener('click', () => noteModal.classList.remove('active'));
+    document.getElementById('modalSubmitBtn').addEventListener('click', () => {
+        let text = document.getElementById('modalNoteText').value.trim();
+        let reminder = null;
+        if (document.getElementById('modalReminderDate').value && document.getElementById('modalReminderTime').value) {
+            let dt = new Date(`${document.getElementById('modalReminderDate').value}T${document.getElementById('modalReminderTime').value}:00`);
+            if (dt.getTime() > Date.now()) reminder = dt.getTime();
+        }
+        let editId = document.getElementById('editingNoteId').innerText;
+        if (editId) addOrUpdateNote(parseFloat(editId), text, reminder);
+        else addOrUpdateNote(null, text, reminder);
+        noteModal.classList.remove('active');
+    });
+    document.getElementById('appointmentTrackerBtn').addEventListener('click', openCalendarModal);
+    document.getElementById('openCalendarBtn').addEventListener('click', openCalendarModal);
+    document.getElementById('closeCalendarModal').addEventListener('click', () => calendarModalElem.classList.remove('active'));
+    document.getElementById('saveAppointmentBtn').addEventListener('click', () => { if (selectedDate) { let count = parseInt(document.getElementById('selectedAppointmentCount').value) || 0; setAppointment(selectedDate, count); openCalendarModal(); } });
+    document.getElementById('updateGoalsBtn').addEventListener('click', () => {
+        let newDaily = Math.max(3, parseInt(document.getElementById('goalDaily').value) || 3);
+        let newWeekly = Math.max(15, parseInt(document.getElementById('goalWeekly').value) || 15);
+        let newMonthly = Math.max(60, parseInt(document.getElementById('goalMonthly').value) || 60);
+        goals = { daily: newDaily, weekly: newWeekly, monthly: newMonthly };
+        saveAppointments(); updateAppointmentDisplay();
+        alert(`Goals updated! Daily:${newDaily}, Weekly:${newWeekly}, Monthly:${newMonthly}`);
+        calendarModalElem.classList.remove('active');
+    });
+    document.getElementById('goalDaily').value = goals.daily;
+    document.getElementById('goalWeekly').value = goals.weekly;
+    document.getElementById('goalMonthly').value = goals.monthly;
     
     // Theme
-    document.getElementById('themeToggle').addEventListener('click',()=>{document.body.classList.toggle('dark');document.getElementById('themeToggle').textContent=document.body.classList.contains('dark')?'☀️ Light Mode':'🌙 Dark Mode';});
+    document.getElementById('themeToggle').addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+        document.getElementById('themeToggle').textContent = document.body.classList.contains('dark') ? '☀️ Light Mode' : '🌙 Dark Mode';
+    });
     
     // Init
-    if(Notification.permission!=="granted"&&Notification.permission!=="denied")Notification.requestPermission();
-    renderLeads();loadNotes();loadAppointments();setInterval(()=>{renderClocks();renderBreaks();renderPriority();updateSyncTime();checkReminders();updateAppointmentDisplay();},1000);setInterval(checkReminders,10000);renderClocks();renderBreaks();renderPriority();updateSyncTime();
+    if (Notification.permission !== "granted" && Notification.permission !== "denied") Notification.requestPermission();
+    renderLeads(); loadNotes(); loadAppointments();
+    setInterval(() => { renderClocks(); renderBreaks(); renderPriority(); updateSyncTime(); checkReminders(); updateAppointmentDisplay(); }, 1000);
+    setInterval(checkReminders, 10000);
+    renderClocks(); renderBreaks(); renderPriority(); updateSyncTime();
 </script>
 </body>
 </html>
