@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>ShiftPro | Enterprise Command Center + Complete Suite</title>
+    <title>ShiftPro | Enterprise Command Center + Vocabulary Builder</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -22,6 +22,7 @@
             --modal-bg: white;
             --modal-border: #ddd;
             --prep-mode-bg: rgba(100, 100, 140, 0.3);
+            --vocab-bg: rgba(139, 92, 246, 0.15);
         }
         body.dark {
             --bg-gradient-start: #0a0e1a;
@@ -38,6 +39,7 @@
             --modal-bg: linear-gradient(135deg, #1a2635, #0f172a);
             --modal-border: rgba(255,255,255,0.2);
             --prep-mode-bg: rgba(30, 30, 50, 0.5);
+            --vocab-bg: rgba(139, 92, 246, 0.2);
         }
         body { font-family: 'Inter', sans-serif; background: radial-gradient(circle at 20% 30%, var(--bg-gradient-start), var(--bg-gradient-end)); min-height: 100vh; padding: 24px; transition: all 0.3s ease; color: var(--text-primary); }
         .container { max-width: 1600px; margin: 0 auto; }
@@ -91,6 +93,18 @@
         .action-btn { background: rgba(0,0,0,0.2); border: none; border-radius: 40px; padding: 10px 20px; color: var(--text-primary); cursor: pointer; transition: 0.2s; font-size: 0.8rem; }
         .action-btn:hover { background: var(--info, #3b82f6); color: white; }
         .calendar-icon-btn { background: linear-gradient(135deg, #8b5cf6, #7c3aed); border: none; border-radius: 40px; padding: 12px; color: white; font-weight: 600; cursor: pointer; width: 100%; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        /* Vocabulary Builder Styles */
+        .vocab-container { background: var(--vocab-bg); border-radius: 24px; padding: 16px; margin-top: 16px; }
+        .vocab-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+        .vocab-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .vocab-count-input { background: rgba(0,0,0,0.2); border: 1px solid var(--card-border); border-radius: 40px; padding: 8px 16px; width: 80px; text-align: center; color: var(--text-primary); font-weight: 600; }
+        .vocab-generate-btn { background: linear-gradient(135deg, #8b5cf6, #7c3aed); border: none; border-radius: 40px; padding: 8px 20px; color: white; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 8px; }
+        .vocab-generate-btn:hover { transform: scale(0.98); opacity: 0.9; }
+        .vocab-words-list { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; min-height: 80px; }
+        .vocab-word-card { background: rgba(0,0,0,0.15); border-radius: 20px; padding: 10px 18px; font-weight: 600; font-size: 1rem; transition: 0.1s; cursor: pointer; }
+        .vocab-word-card:hover { background: #8b5cf6; transform: scale(1.05); color: white; }
+        .vocab-word-card .meaning { font-size: 0.7rem; opacity: 0.7; margin-top: 4px; font-weight: normal; }
+        .vocab-empty { text-align: center; padding: 20px; color: var(--text-secondary); font-style: italic; }
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); z-index: 2000; display: flex; align-items: center; justify-content: center; visibility: hidden; opacity: 0; transition: 0.2s; }
         .modal-overlay.active { visibility: visible; opacity: 1; }
         .modal-content { background: var(--modal-bg); border-radius: 40px; max-width: 550px; width: 90%; padding: 28px; border: 1px solid var(--modal-border); max-height: 85vh; overflow-y: auto; }
@@ -198,20 +212,123 @@
             <div class="app-stat-card" id="monthlyStat"><div class="app-stat-number" id="monthCount">0</div><div class="app-stat-label">This Month</div><div class="app-stat-goal" id="monthlyGoalDisplay">Goal: 60</div></div>
         </div>
         <button class="calendar-icon-btn" id="openCalendarBtn">📅 Open Calendar & Edit Appointments</button>
+        
+        <!-- VOCABULARY BUILDER SECTION - NEW FEATURE -->
+        <div class="vocab-container">
+            <div class="vocab-header">
+                <span class="card-title">📖 VOCABULARY BUILDER</span>
+                <div class="vocab-controls">
+                    <input type="number" id="vocabWordCount" class="vocab-count-input" min="1" max="20" value="5">
+                    <button id="generateWordsBtn" class="vocab-generate-btn">🎲 Generate Random Words</button>
+                </div>
+            </div>
+            <div id="vocabWordsList" class="vocab-words-list">
+                <div class="vocab-empty">Click the button above to generate random vocabulary words!</div>
+            </div>
+            <div style="font-size:0.65rem; opacity:0.6; margin-top:8px;">💡 Click any word to see its meaning • Improves your vocabulary daily</div>
+        </div>
     </div>
 
     <div class="clocks-scroll" id="clocksContainer"></div>
     <div class="leads-grid" id="leadsContainer"></div>
-    <div class="footer">🔒 Complete Suite · PREP MODE (when no zones active) · Centralized Data · Auto-save</div>
+    <div class="footer">🔒 Complete Suite · Vocabulary Builder · PREP MODE · Centralized Data</div>
 </div>
 
-<!-- Modals -->
+<!-- Modals (unchanged) -->
 <div id="noteModal" class="modal-overlay"><div class="modal-content"><div class="modal-header"><h3>📝 Sticky Note</h3><button class="close-modal" id="closeNoteModal">&times;</button></div><textarea id="modalNoteText" class="modal-textarea" rows="4" placeholder="Write your note..."></textarea><div class="reminder-group"><input type="date" id="modalReminderDate"><input type="time" id="modalReminderTime"></div><button id="modalSubmitBtn" class="modal-submit">🔔 Save Note</button><div id="editingNoteId" style="display:none;"></div></div></div>
 
 <div id="calendarModal" class="modal-overlay"><div class="modal-content" style="max-width: 600px;"><div class="modal-header"><h3>📅 Appointment Calendar</h3><button class="close-modal" id="closeCalendarModal">&times;</button></div><div id="calendarMonthYear" style="text-align:center; font-weight:700; margin-bottom:10px;"></div><div class="calendar-grid" id="calendarGrid"></div><div class="appointment-input-group"><input type="number" id="selectedAppointmentCount" min="0" step="1" placeholder="Appointments"><button id="saveAppointmentBtn" class="save-appointment-btn">Save</button></div><div class="goal-settings"><h4>⚙️ Set Goals</h4><div class="goal-row"><label>Daily:</label><input type="number" id="goalDaily" min="1"></div><div class="goal-row"><label>Weekly:</label><input type="number" id="goalWeekly" min="1"></div><div class="goal-row"><label>Monthly:</label><input type="number" id="goalMonthly" min="1"></div><button id="updateGoalsBtn" class="update-goals-btn">Update Goals</button></div></div></div>
 
 <script>
-    // ======================== TIMEZONE & PRIORITY ENGINE (with PREP MODE) ========================
+    // ======================== VOCABULARY BUILDER (NEW FEATURE) ========================
+    const vocabularyDatabase = [
+        { word: "Ephemeral", meaning: "Lasting for a very short time; transient" },
+        { word: "Loquacious", meaning: "Tending to talk a great deal; talkative" },
+        { word: "Resilient", meaning: "Able to withstand or recover quickly from difficult conditions" },
+        { word: "Ubiquitous", meaning: "Present, appearing, or found everywhere" },
+        { word: "Meticulous", meaning: "Showing great attention to detail; very careful and precise" },
+        { word: "Benevolent", meaning: "Well-meaning and kindly; charitable" },
+        { word: "Cogent", meaning: "Clear, logical, and convincing; compelling" },
+        { word: "Diligent", meaning: "Having or showing care and conscientiousness in one's work" },
+        { word: "Eloquent", meaning: "Fluent or persuasive in speaking or writing" },
+        { word: "Frugal", meaning: "Sparing or economical with regard to money or food" },
+        { word: "Gregarious", meaning: "Fond of company; sociable; tending to form a group" },
+        { word: "Humble", meaning: "Having or showing a modest or low estimate of one's importance" },
+        { word: "Intrepid", meaning: "Fearless; adventurous; bold" },
+        { word: "Jubilant", meaning: "Feeling or expressing great happiness and triumph" },
+        { word: "Keen", meaning: "Eager or enthusiastic; highly developed" },
+        { word: "Luminous", meaning: "Full of or shedding light; bright or shining" },
+        { word: "Mundane", meaning: "Lacking interest or excitement; dull; ordinary" },
+        { word: "Nostalgic", meaning: "Feeling sentimental about the past" },
+        { word: "Optimistic", meaning: "Hopeful and confident about the future" },
+        { word: "Pragmatic", meaning: "Dealing with things sensibly and realistically" },
+        { word: "Quaint", meaning: "Attractively unusual or old-fashioned" },
+        { word: "Resolute", meaning: "Admirably purposeful, determined, and unwavering" },
+        { word: "Serene", meaning: "Calm, peaceful, and untroubled" },
+        { word: "Tenacious", meaning: "Tending to keep a firm hold of something; persistent" },
+        { word: "Uplift", meaning: "To raise the spirits of; to inspire" },
+        { word: "Vibrant", meaning: "Full of energy and life; bright and striking" },
+        { word: "Whimsical", meaning: "Playfully quaint or fanciful, especially in an appealing way" },
+        { word: "Xenial", meaning: "Friendly to guests; hospitable" },
+        { word: "Yearning", meaning: "A feeling of intense longing for something" },
+        { word: "Zealous", meaning: "Having great energy or enthusiasm in pursuit of a cause" },
+        { word: "Amicable", meaning: "Characterized by friendliness and absence of discord" },
+        { word: "Brevity", meaning: "Concise and exact use of words; shortness of time" },
+        { word: "Candor", meaning: "The quality of being open and honest; frankness" }
+    ];
+
+    function getRandomWords(count) {
+        const shuffled = [...vocabularyDatabase];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled.slice(0, Math.min(count, shuffled.length));
+    }
+
+    function renderVocabularyWords(words) {
+        const container = document.getElementById('vocabWordsList');
+        if (!words || words.length === 0) {
+            container.innerHTML = '<div class="vocab-empty">Click the button above to generate random vocabulary words!</div>';
+            return;
+        }
+        let html = '';
+        words.forEach(item => {
+            html += `<div class="vocab-word-card" data-meaning="${escapeHtml(item.meaning)}">
+                        <div>${escapeHtml(item.word)}</div>
+                        <div class="meaning" style="display:none;">${escapeHtml(item.meaning)}</div>
+                     </div>`;
+        });
+        container.innerHTML = html;
+        // Add click handlers to show meaning
+        document.querySelectorAll('.vocab-word-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const meaningDiv = this.querySelector('.meaning');
+                const isVisible = meaningDiv.style.display === 'block';
+                if (isVisible) {
+                    meaningDiv.style.display = 'none';
+                } else {
+                    meaningDiv.style.display = 'block';
+                    showToast(`📖 ${this.children[0].innerText}: ${meaningDiv.innerText}`, true);
+                }
+            });
+        });
+    }
+
+    function generateVocabulary() {
+        const countInput = document.getElementById('vocabWordCount');
+        let count = parseInt(countInput.value) || 5;
+        count = Math.min(Math.max(count, 1), 20);
+        countInput.value = count;
+        const randomWords = getRandomWords(count);
+        renderVocabularyWords(randomWords);
+        showToast(`🎲 Generated ${randomWords.length} new vocabulary words! Click any word to see meaning.`, true);
+    }
+
+    // Helper function for escaping
+    function escapeHtml(str) { return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;'); }
+
+    // ======================== EXISTING CODE (preserved) ========================
     const timezones = [
         { name: "PHT", tz: "Asia/Manila", abbr: "PHT", region: "base", businessStart: 9, businessEnd: 18 },
         { name: "ET", tz: "America/New_York", abbr: "ET", region: "us", businessStart: 9, businessEnd: 17 },
@@ -233,7 +350,6 @@
         "PT": { leads: 2682, new: 1994, open: 688, meetingSet: 0, color: "#3498db", region: "Pacific" } 
     };
 
-    // Analytics
     let analytics = { totalCalls: 0, connectedCalls: 0, totalTalkTime: 0, appointmentsSet: 0 };
     let soundEnabled = true;
 
@@ -262,7 +378,6 @@
     function recordCall(connected, talkTime = 3) { analytics.totalCalls++; if (connected) { analytics.connectedCalls++; analytics.totalTalkTime += talkTime; } updateAnalytics(); showToast(connected ? `📞 Call +${talkTime}min` : `📞 No answer`, connected); playSound(); }
     function recordAppointment() { analytics.appointmentsSet++; updateAnalytics(); showToast(`✅ Appointment set!`, true); playSound(); }
 
-    // Core time functions
     function getCurrentInZone(tz) { return new Date(new Date().toLocaleString("en-US", { timeZone: tz })); }
     function getHourInZone(tz) { return getCurrentInZone(tz).getHours(); }
     function getPHTMinutes() { let d = getCurrentInZone("Asia/Manila"); return d.getHours() * 60 + d.getMinutes(); }
@@ -270,7 +385,6 @@
     function getActiveBreak() { let now = getPHTMinutes(); for (let b of breaks) { let s = b.startHour * 60 + b.startMin, e = b.endHour * 60 + b.endMin; if (now >= s && now < e) return b; } return null; }
     function getNextBreak() { let now = getPHTMinutes(), minDiff = Infinity, next = null; for (let b of breaks) { let s = b.startHour * 60 + b.startMin, diff = s - now; if (diff > 0 && diff < minDiff) { minDiff = diff; next = b; } } return next ? { break: next, minutes: minDiff } : null; }
 
-    // ENHANCED PRIORITY ENGINE with PREP MODE detection
     function getPriorityZone() {
         const usZones = timezones.filter(t => t.region === "us");
         const activeZones = [];
@@ -281,7 +395,6 @@
             }
         }
         if (activeZones.length === 0) {
-            // PREP MODE - find next opening zone
             let nextOpen = null;
             let minMinutesToOpen = Infinity;
             for (let zone of usZones) {
@@ -294,15 +407,7 @@
                     nextOpen = zone;
                 }
             }
-            return {
-                zone: null,
-                isPrepMode: true,
-                reason: "📋 PREP MODE: All US zones are outside business hours.",
-                suggestion: nextOpen ? `⏰ ${nextOpen.name} opens in ${Math.floor(minMinutesToOpen/60)}h ${minMinutesToOpen%60}m. Prepare your scripts and leads now!` : "Check back during business hours (9AM-5PM local time).",
-                confidence: 0,
-                nextZone: nextOpen?.name,
-                minutesToOpen: minMinutesToOpen
-            };
+            return { zone: null, isPrepMode: true, reason: "📋 PREP MODE: All US zones are outside business hours.", suggestion: nextOpen ? `⏰ ${nextOpen.name} opens in ${Math.floor(minMinutesToOpen/60)}h ${minMinutesToOpen%60}m. Prepare your scripts and leads now!` : "Check back during business hours.", confidence: 0, nextZone: nextOpen?.name, minutesToOpen: minMinutesToOpen };
         }
         activeZones.sort((a, b) => a.hour - b.hour);
         const best = activeZones[0];
@@ -317,7 +422,6 @@
         return { zone: best.zone, isPrepMode: false, reason: `${best.zone} at ${best.hour}:00 local — business hours active.`, suggestion: `🎯 Focus on ${best.zone} leads now for best response rates.`, confidence, details: activeZones.map(z => `${z.zone} (${z.hour}:00)`).join(" | ") };
     }
 
-    // Render functions
     function renderClocks() { let html = ''; for (let tz of timezones) { let d = getCurrentInZone(tz.tz); let timeStr = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }); let isBiz = (d.getHours() >= tz.businessStart && d.getHours() < tz.businessEnd); html += `<div class="clock-card"><div>${tz.abbr}</div><div class="time-digital">${timeStr}</div><div><span class="business-status ${isBiz ? 'status-open' : 'status-closed'}">${isBiz ? '🟢 Open' : '🔴 Closed'}</span></div></div>`; } document.getElementById('clocksContainer').innerHTML = html; }
     
     function renderBreaks() { let active = getActiveBreak(), next = getNextBreak(); let html = ''; for (let b of breaks) { let isActive = active?.name === b.name; html += `<div class="break-row ${isActive ? 'active-break' : ''}"><span class="break-time-badge">${b.display}</span><span>${b.emoji} ${b.name}</span>${isActive ? '<span style="margin-left:auto;">🔔 NOW</span>' : ''}</div>`; } document.getElementById('breakList').innerHTML = html; if (next) document.getElementById('nextBreakCountdown').innerHTML = `⏰ Next: ${next.break.name} in ${Math.floor(next.minutes / 60)}h ${next.minutes % 60}m`; else document.getElementById('nextBreakCountdown').innerHTML = '✅ No breaks'; if (active && !window._lastBreakNotified && Notification.permission === 'granted') { new Notification("Break Time!", { body: `${active.name} now` }); window._lastBreakNotified = true; setTimeout(() => window._lastBreakNotified = false, 60000); } }
@@ -326,10 +430,8 @@
         let p = getPriorityZone();
         let active = isShiftActive();
         document.getElementById('shiftStatus').innerHTML = active ? "🟢 SHIFT ACTIVE (9AM-6PM PHT)" : "⚫ OFF SHIFT";
-        
         const priorityElement = document.getElementById('priorityZone');
         const confidenceFill = document.getElementById('confidenceFill');
-        
         if (p.isPrepMode || !p.zone) {
             priorityElement.innerHTML = `📋 PREP MODE`;
             priorityElement.className = 'priority-zone-large priority-prep';
@@ -362,7 +464,6 @@
     function addOrUpdateNote(id, text, reminder) { if (!text.trim()) return false; if (id && notesArray.find(n => n.id == id)) { notesArray = notesArray.map(n => n.id == id ? { ...n, text: text.trim(), reminderTimestamp: reminder } : n); } else { notesArray.unshift({ id: Date.now() + Math.random(), text: text.trim(), reminderTimestamp: reminder, createdAt: Date.now(), notified: false }); } saveNotes(); renderNotesList(); return true; }
     function deleteNote(id) { notesArray = notesArray.filter(n => n.id != id); saveNotes(); renderNotesList(); }
     function checkReminders() { let now = Date.now(), updates = false; notesArray.forEach(n => { if (n.reminderTimestamp && n.reminderTimestamp <= now && !n.notified) { n.notified = true; updates = true; if (Notification.permission === 'granted') new Notification("⏰ Reminder", { body: n.text.substring(0, 100) }); playSound(); } }); if (updates) { saveNotes(); renderNotesList(); } }
-    function escapeHtml(str) { return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;'); }
     function renderNotesList() { let container = document.getElementById('notesListContainer'), countSpan = document.getElementById('notesCountBadge'); if (!container) return; if (notesArray.length === 0) { container.innerHTML = '<div class="empty-notes">📝 No notes. Click + to add</div>'; if (countSpan) countSpan.innerText = '0'; return; } if (countSpan) countSpan.innerText = notesArray.length; let html = ''; for (let note of notesArray) { let reminderHtml = note.reminderTimestamp ? `<div class="reminder-badge">🔔 ${new Date(note.reminderTimestamp).toLocaleString()}</div>` : '<div class="reminder-badge" style="background:#6c757d;">📌 No reminder</div>'; html += `<div class="note-card"><div class="note-actions"><button class="note-btn edit-note-btn" data-id="${note.id}" data-text="${escapeHtml(note.text)}" data-reminder="${note.reminderTimestamp || ''}">✏️</button><button class="note-btn delete-note-btn" data-id="${note.id}">🗑️</button></div><div class="note-text">${escapeHtml(note.text)}</div><div class="note-meta"><span>📅 ${new Date(note.createdAt).toLocaleString()}</span>${reminderHtml}</div></div>`; } container.innerHTML = html; document.querySelectorAll('.delete-note-btn').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); deleteNote(parseFloat(btn.getAttribute('data-id'))); })); document.querySelectorAll('.edit-note-btn').forEach(btn => { btn.addEventListener('click', (e) => { let id = parseFloat(btn.getAttribute('data-id')); let text = btn.getAttribute('data-text'); let reminder = btn.getAttribute('data-reminder'); document.getElementById('editingNoteId').innerText = id; document.getElementById('modalNoteText').value = text; if (reminder && reminder != 'null' && reminder != '') { let d = new Date(parseFloat(reminder)); document.getElementById('modalReminderDate').value = d.toISOString().split('T')[0]; document.getElementById('modalReminderTime').value = d.toTimeString().slice(0, 5); } else { document.getElementById('modalReminderDate').value = ''; document.getElementById('modalReminderTime').value = ''; } document.getElementById('noteModal').classList.add('active'); }); }); }
 
     // Appointment Tracker
@@ -380,7 +481,7 @@
     function renderCalendar(year, month) { let firstDay = new Date(year, month, 1), lastDay = new Date(year, month + 1, 0), startDay = firstDay.getDay(); let html = '<div style="display:contents;">'; for (let i = 0; i < startDay; i++) html += `<div class="calendar-day"></div>`; for (let d = 1; d <= lastDay.getDate(); d++) { let dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; let count = appointmentData[dateKey] || 0; html += `<div class="calendar-day ${selectedDate === dateKey ? 'selected' : ''}" data-date="${dateKey}"><div class="day-num">${d}</div><div class="app-count">${count}</div></div>`; } html += '</div>'; document.getElementById('calendarGrid').innerHTML = html; document.querySelectorAll('.calendar-day[data-date]').forEach(el => { el.addEventListener('click', () => { selectedDate = el.getAttribute('data-date'); document.getElementById('selectedAppointmentCount').value = appointmentData[selectedDate] || 0; renderCalendar(year, month); }); }); }
     function openCalendarModal() { let today = new Date(); let year = today.getFullYear(), month = today.getMonth(); selectedDate = getTodayKey(); document.getElementById('calendarMonthYear').innerHTML = `${year}年 ${month + 1}月`; renderCalendar(year, month); document.getElementById('selectedAppointmentCount').value = appointmentData[selectedDate] || 0; document.getElementById('calendarModal').classList.add('active'); }
 
-    // Event Listeners
+    // Event Listeners (existing)
     const noteModal = document.getElementById('noteModal'), calendarModalElem = document.getElementById('calendarModal');
     document.getElementById('openModalBtn').addEventListener('click', () => { document.getElementById('editingNoteId').innerText = ''; document.getElementById('modalNoteText').value = ''; document.getElementById('modalReminderDate').value = ''; document.getElementById('modalReminderTime').value = ''; noteModal.classList.add('active'); });
     document.getElementById('closeNoteModal').addEventListener('click', () => noteModal.classList.remove('active'));
@@ -394,8 +495,11 @@
     document.getElementById('exportDataBtn').addEventListener('click', () => { let data = { analytics, appointments: appointmentData, goals, notes: notesArray, exportDate: new Date().toISOString() }; let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); a.download = `shiftpro_backup_${new Date().toISOString().split('T')[0]}.json`; a.click(); showToast('Data exported!', true); });
     document.getElementById('resetAnalyticsBtn').addEventListener('click', () => { if (confirm('Reset analytics?')) { analytics = { totalCalls: 0, connectedCalls: 0, totalTalkTime: 0, appointmentsSet: 0 }; updateAnalytics(); showToast('Analytics reset', true); } });
     document.getElementById('exportAnalyticsBtn').addEventListener('click', () => document.getElementById('exportDataBtn').click());
-    let soundOn = true; document.getElementById('soundToggleBtn').addEventListener('click', () => { soundEnabled = !soundEnabled; document.getElementById('soundToggleBtn').innerHTML = soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF'; showToast(`Sound ${soundEnabled ? 'on' : 'off'}`, true); });
+    document.getElementById('soundToggleBtn').addEventListener('click', () => { soundEnabled = !soundEnabled; document.getElementById('soundToggleBtn').innerHTML = soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF'; showToast(`Sound ${soundEnabled ? 'on' : 'off'}`, true); });
     document.getElementById('themeToggle').addEventListener('click', () => { document.body.classList.toggle('dark'); document.getElementById('themeToggle').textContent = document.body.classList.contains('dark') ? '☀️ Light Mode' : '🌙 Dark Mode'; });
+    
+    // Vocabulary button listener
+    document.getElementById('generateWordsBtn').addEventListener('click', generateVocabulary);
 
     let storedAnalytics = localStorage.getItem('shiftpro_analytics');
     if (storedAnalytics) analytics = JSON.parse(storedAnalytics);
