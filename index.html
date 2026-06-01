@@ -3,663 +3,246 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>ShiftPro | Enterprise Timezone Command Center</title>
+    <title>ShiftPro | Enterprise Command Center + Appointment Tracker</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-gradient-start: #eef2f8;
+            --bg-gradient-end: #dce3ec;
+            --card-bg: rgba(255,255,255,0.85);
+            --card-border: rgba(0,0,0,0.08);
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --header-bg: rgba(240, 245, 255, 0.85);
+            --stat-pill-bg: rgba(255,255,255,0.7);
+            --clock-bg: rgba(255,255,255,0.7);
+            --break-row-bg: rgba(0,0,0,0.03);
+            --note-bg: #fff9e8;
+            --modal-bg: white;
+            --modal-border: #ddd;
+            --goal-bg: #f0fdf4;
         }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: radial-gradient(circle at 20% 30%, #0a0e1a, #06080f);
-            min-height: 100vh;
-            padding: 24px;
-            transition: all 0.3s;
+        body.dark {
+            --bg-gradient-start: #0a0e1a;
+            --bg-gradient-end: #06080f;
+            --card-bg: rgba(12, 20, 35, 0.7);
+            --card-border: rgba(255,255,255,0.08);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --header-bg: rgba(15, 25, 45, 0.6);
+            --stat-pill-bg: rgba(0,0,0,0.4);
+            --clock-bg: rgba(10, 18, 30, 0.6);
+            --break-row-bg: rgba(255,255,255,0.04);
+            --note-bg: rgba(255,245,190,0.95);
+            --modal-bg: linear-gradient(135deg, #1a2635, #0f172a);
+            --modal-border: rgba(255,255,255,0.2);
+            --goal-bg: #064e3b;
         }
-
-        body.light {
-            background: radial-gradient(circle at 20% 30%, #eef2f8, #dce3ec);
-        }
-
-        .container {
-            max-width: 1600px;
-            margin: 0 auto;
-        }
-
-        /* Header */
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 16px;
-            margin-bottom: 28px;
-            background: rgba(15, 25, 45, 0.6);
-            backdrop-filter: blur(20px);
-            border-radius: 48px;
-            padding: 16px 28px;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-
-        h1 {
-            font-size: 1.6rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, #fff, #7bc5f7);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-        }
-
-        .status-group {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .shift-badge {
-            background: linear-gradient(135deg, #10b981, #059669);
-            padding: 8px 20px;
-            border-radius: 40px;
-            color: white;
-            font-weight: 600;
-            font-size: 0.8rem;
-        }
-
-        .connection-badge {
-            background: #2ecc71;
-            padding: 8px 16px;
-            border-radius: 40px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .mode-toggle {
-            background: rgba(255,255,255,0.12);
-            border: none;
-            padding: 8px 22px;
-            border-radius: 40px;
-            color: white;
-            cursor: pointer;
-            font-weight: 500;
-        }
-
-        body.light .mode-toggle {
-            background: #2c3e66;
-            color: white;
-        }
-
-        /* Stats Bar */
-        .stats-bar {
-            display: flex;
-            gap: 16px;
-            margin-bottom: 28px;
-            flex-wrap: wrap;
-        }
-
-        .stat-pill {
-            background: rgba(0,0,0,0.4);
-            backdrop-filter: blur(8px);
-            padding: 10px 20px;
-            border-radius: 60px;
-            font-size: 0.8rem;
-        }
-
-        /* Main Grid */
-        .grid-2col {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-            gap: 24px;
-            margin-bottom: 28px;
-        }
-
-        .glass-card {
-            background: rgba(12, 20, 35, 0.7);
-            backdrop-filter: blur(18px);
-            border-radius: 32px;
-            padding: 24px;
-            border: 1px solid rgba(255,255,255,0.08);
-        }
-
-        body.light .glass-card {
-            background: rgba(255,255,255,0.8);
-            border: 1px solid rgba(255,255,255,0.5);
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-
-        .card-title {
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            font-weight: 600;
-            color: #8ba0bc;
-        }
-
-        /* Priority Display */
-        .priority-zone-large {
-            font-size: 3rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, #f59e0b, #ef4444);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            margin: 12px 0;
-        }
-
-        .confidence-meter {
-            height: 6px;
-            background: rgba(255,255,255,0.2);
-            border-radius: 10px;
-            overflow: hidden;
-            margin: 16px 0;
-        }
-
-        .confidence-fill {
-            width: 0%;
-            height: 100%;
-            background: linear-gradient(90deg, #10b981, #f59e0b);
-            border-radius: 10px;
-            transition: width 0.5s;
-        }
-
-        /* Break Items */
-        .break-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .break-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 16px;
-            background: rgba(255,255,255,0.04);
-            border-radius: 24px;
-        }
-
-        .break-time-badge {
-            font-family: monospace;
-            font-weight: 700;
-            background: #1e2a3a;
-            padding: 4px 12px;
-            border-radius: 30px;
-            font-size: 0.8rem;
-        }
-
-        .active-break {
-            background: linear-gradient(135deg, #f59e0b20, #f59e0b05);
-            border-left: 3px solid #f59e0b;
-        }
-
-        /* Clocks - 12 Hour */
-        .clocks-scroll {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
-            margin-bottom: 28px;
-        }
-
-        .clock-card {
-            background: rgba(10, 18, 30, 0.6);
-            backdrop-filter: blur(12px);
-            border-radius: 28px;
-            padding: 18px;
-            text-align: center;
-            transition: all 0.2s;
-        }
-
-        body.light .clock-card {
-            background: rgba(255,255,255,0.7);
-        }
-
-        .timezone-name {
-            font-size: 0.7rem;
-            opacity: 0.7;
-        }
-
-        .timezone-city {
-            font-weight: 600;
-            margin: 6px 0;
-        }
-
-        .time-digital {
-            font-family: 'Inter', monospace;
-            font-size: 1.6rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            margin: 10px 0;
-        }
-
-        .business-status {
-            font-size: 0.7rem;
-            padding: 4px 10px;
-            border-radius: 30px;
-            display: inline-block;
-        }
-
+        body { font-family: 'Inter', sans-serif; background: radial-gradient(circle at 20% 30%, var(--bg-gradient-start), var(--bg-gradient-end)); min-height: 100vh; padding: 24px; transition: all 0.3s ease; color: var(--text-primary); }
+        .container { max-width: 1600px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 28px; background: var(--header-bg); backdrop-filter: blur(20px); border-radius: 48px; padding: 16px 28px; border: 1px solid var(--card-border); }
+        h1 { font-size: 1.6rem; font-weight: 700; background: linear-gradient(135deg, #fff, #7bc5f7); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .status-group { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .shift-badge { background: linear-gradient(135deg, #10b981, #059669); padding: 8px 20px; border-radius: 40px; color: white; font-weight: 600; font-size: 0.8rem; }
+        .connection-badge { background: #2ecc71; padding: 8px 16px; border-radius: 40px; font-size: 0.7rem; font-weight: 600; display: flex; align-items: center; gap: 6px; color: white; cursor: pointer; transition: 0.2s; }
+        .connection-badge:hover { transform: scale(1.02); background: #27ae60; }
+        .mode-toggle { background: rgba(255,255,255,0.12); border: none; padding: 8px 22px; border-radius: 40px; color: white; cursor: pointer; font-weight: 500; transition: 0.2s; }
+        body:not(.dark) .mode-toggle { background: #2c3e66; color: white; }
+        .stats-bar { display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+        .stat-pill { background: var(--stat-pill-bg); backdrop-filter: blur(8px); padding: 10px 20px; border-radius: 60px; font-size: 0.8rem; color: var(--text-primary); }
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 24px; margin-bottom: 28px; }
+        .glass-card { background: var(--card-bg); backdrop-filter: blur(18px); border-radius: 32px; padding: 24px; border: 1px solid var(--card-border); transition: all 0.3s ease; color: var(--text-primary); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+        .card-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; font-weight: 600; color: var(--text-secondary); }
+        .priority-zone-large { font-size: 3rem; font-weight: 800; background: linear-gradient(135deg, #f59e0b, #ef4444); -webkit-background-clip: text; background-clip: text; color: transparent; margin: 12px 0; }
+        .confidence-meter { height: 6px; background: rgba(255,255,255,0.2); border-radius: 10px; overflow: hidden; margin: 16px 0; }
+        .confidence-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #10b981, #f59e0b); border-radius: 10px; transition: width 0.5s; }
+        .break-list { display: flex; flex-direction: column; gap: 12px; }
+        .break-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--break-row-bg); border-radius: 24px; }
+        .break-time-badge { font-family: monospace; font-weight: 700; background: #1e2a3a; padding: 4px 12px; border-radius: 30px; font-size: 0.8rem; color: white; }
+        .active-break { background: linear-gradient(135deg, #f59e0b20, #f59e0b05); border-left: 3px solid #f59e0b; }
+        .notes-container { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+        .note-card { background: var(--note-bg); border-radius: 20px; padding: 12px; border-left: 5px solid #f4b942; position: relative; }
+        .note-text { font-size: 0.85rem; font-weight: 500; color: #2d2a1a; margin-bottom: 6px; word-break: break-word; padding-right: 60px; }
+        .note-meta { display: flex; justify-content: space-between; font-size: 0.65rem; color: #7c6b3a; flex-wrap: wrap; gap: 6px; }
+        .reminder-badge { background: #e67e22; color: white; padding: 2px 8px; border-radius: 20px; font-size: 0.65rem; }
+        .note-actions { position: absolute; top: 8px; right: 8px; display: flex; gap: 5px; }
+        .note-btn { background: rgba(0,0,0,0.15); border: none; border-radius: 20px; width: 24px; height: 24px; cursor: pointer; font-size: 12px; transition: 0.1s; }
+        .note-btn:hover { background: #3b82f6; color: white; }
+        .delete-note-btn:hover { background: #e74c3c; color: white; }
+        .empty-notes { text-align: center; padding: 30px 10px; color: var(--text-secondary); font-style: italic; }
+        .add-note-inline { background: linear-gradient(135deg, #3b82f6, #2563eb); border: none; border-radius: 40px; padding: 10px; color: white; font-weight: 600; cursor: pointer; width: 100%; margin-top: 8px; }
+        .appointment-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+        .app-stat-card { background: rgba(0,0,0,0.2); border-radius: 20px; padding: 12px; text-align: center; transition: 0.2s; }
+        .app-stat-card.achieved { background: #10b98130; border: 1px solid #10b981; }
+        .app-stat-number { font-size: 1.8rem; font-weight: 800; }
+        .app-stat-label { font-size: 0.7rem; opacity: 0.8; margin-top: 4px; }
+        .app-stat-goal { font-size: 0.7rem; margin-top: 4px; }
+        .calendar-icon-btn { background: linear-gradient(135deg, #8b5cf6, #7c3aed); border: none; border-radius: 40px; padding: 12px; color: white; font-weight: 600; cursor: pointer; width: 100%; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); z-index: 2000; display: flex; align-items: center; justify-content: center; visibility: hidden; opacity: 0; transition: 0.2s; }
+        .modal-overlay.active { visibility: visible; opacity: 1; }
+        .modal-content { background: var(--modal-bg); border-radius: 40px; max-width: 550px; width: 90%; padding: 28px; border: 1px solid var(--modal-border); max-height: 85vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-header h3 { font-size: 1.3rem; background: linear-gradient(135deg, #f59e0b, #f97316); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .close-modal { background: none; border: none; font-size: 32px; cursor: pointer; color: var(--text-secondary); }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin: 20px 0; }
+        .calendar-day { background: rgba(0,0,0,0.1); border-radius: 12px; padding: 10px 5px; text-align: center; cursor: pointer; transition: 0.1s; position: relative; }
+        .calendar-day:hover { background: #3b82f6; color: white; }
+        .calendar-day.selected { background: #3b82f6; color: white; }
+        .calendar-day .day-num { font-weight: 700; font-size: 1rem; }
+        .calendar-day .app-count { font-size: 0.7rem; margin-top: 4px; }
+        .appointment-input-group { display: flex; gap: 12px; margin: 20px 0; align-items: center; flex-wrap: wrap; }
+        .appointment-input-group input { flex: 1; padding: 12px; border-radius: 40px; border: 1px solid #ccc; font-size: 1rem; background: white; color: #1e293b; }
+        .save-appointment-btn { background: #10b981; border: none; border-radius: 40px; padding: 12px 24px; color: white; font-weight: 600; cursor: pointer; }
+        .goal-settings { background: rgba(0,0,0,0.1); border-radius: 24px; padding: 16px; margin-top: 20px; }
+        .goal-row { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+        .goal-row label { width: 80px; font-weight: 600; }
+        .goal-row input { flex: 1; padding: 8px 12px; border-radius: 40px; border: 1px solid #ccc; background: white; color: #1e293b; }
+        .update-goals-btn { background: #8b5cf6; border: none; border-radius: 40px; padding: 10px; color: white; font-weight: 600; cursor: pointer; width: 100%; margin-top: 12px; }
+        .clocks-scroll { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
+        .clock-card { background: var(--clock-bg); backdrop-filter: blur(12px); border-radius: 28px; padding: 18px; text-align: center; }
+        .time-digital { font-family: monospace; font-size: 1.6rem; font-weight: 700; margin: 10px 0; }
+        .business-status { font-size: 0.7rem; padding: 4px 10px; border-radius: 30px; display: inline-block; }
         .status-open { background: #10b98120; color: #10b981; }
         .status-closed { background: #ef444420; color: #ef4444; }
-
-        /* Lead Cards */
-        .leads-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-        }
-
-        .lead-card {
-            background: rgba(255,255,255,0.96);
-            border-radius: 28px;
-            overflow: hidden;
-            transition: transform 0.2s;
-        }
-
-        body.light .lead-card {
-            background: white;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
-        }
-
-        .lead-card:hover {
-            transform: translateY(-4px);
-        }
-
-        .lead-header {
-            padding: 18px 20px;
-            color: white;
-        }
-
-        .lead-zone {
-            font-size: 1.3rem;
-            font-weight: 700;
-        }
-
-        .lead-stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            padding: 18px;
-            background: #f8fafc;
-        }
-
-        .lead-stat-item {
-            text-align: center;
-        }
-
-        .lead-stat-number {
-            font-size: 1.3rem;
-            font-weight: 800;
-        }
-
-        .lead-stat-label {
-            font-size: 0.65rem;
-            color: #6b7280;
-        }
-
-        .dial-btn {
-            margin: 0 18px 18px 18px;
-            background: linear-gradient(135deg, #1e3a5f, #0f2b44);
-            color: white;
-            text-align: center;
-            padding: 12px;
-            border-radius: 40px;
-            font-weight: 600;
-            cursor: pointer;
-            border: none;
-            width: calc(100% - 36px);
-        }
-
-        .footer {
-            text-align: center;
-            margin-top: 32px;
-            font-size: 0.7rem;
-            opacity: 0.5;
-        }
-
-        @media (max-width: 700px) {
-            body { padding: 16px; }
-            .priority-zone-large { font-size: 2rem; }
-            .time-digital { font-size: 1.2rem; }
-        }
+        .leads-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .lead-card { background: rgba(255,255,255,0.96); border-radius: 28px; overflow: hidden; }
+        body.dark .lead-card { background: rgba(30,41,59,0.95); }
+        .lead-header { padding: 18px 20px; color: white; }
+        .lead-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 18px; background: #f8fafc; }
+        body.dark .lead-stats { background: #1e293b; }
+        .dial-btn { margin: 0 18px 18px 18px; background: linear-gradient(135deg, #1e3a5f, #0f2b44); color: white; text-align: center; padding: 12px; border-radius: 40px; cursor: pointer; border: none; width: calc(100% - 36px); transition: 0.1s; }
+        .dial-btn:hover { transform: scale(0.98); background: linear-gradient(135deg, #2c5282, #1a3a5f); }
+        .footer { text-align: center; margin-top: 32px; font-size: 0.7rem; opacity: 0.5; }
+        @media (max-width: 700px) { body { padding: 16px; } .app-stat-number { font-size: 1.2rem; } }
+        .modal-textarea { width: 100%; padding: 14px; border-radius: 24px; border: 1px solid rgba(0,0,0,0.2); background: white; font-family: 'Inter', monospace; font-size: 0.9rem; resize: vertical; margin-bottom: 16px; color: #1e293b; }
+        .reminder-group { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+        .reminder-group input { flex: 1; padding: 12px 14px; border-radius: 40px; border: 1px solid rgba(0,0,0,0.2); background: white; font-size: 0.9rem; color: #1e293b; }
+        .modal-submit { background: linear-gradient(135deg, #f59e0b, #e67e22); width: 100%; padding: 14px; border: none; border-radius: 40px; color: white; font-weight: 700; cursor: pointer; font-size: 1rem; }
     </style>
 </head>
-<body>
+<body class="dark">
 <div class="container">
     <div class="header">
         <h1>⚡ ShiftPro · Enterprise Command Center</h1>
         <div class="status-group">
             <div class="shift-badge" id="shiftStatus">🟢 ACTIVE</div>
-            <div class="connection-badge" id="connectionStatus">🔗 SYNCED</div>
-            <button class="mode-toggle" id="themeToggle">🌓 Theme</button>
+            <div class="connection-badge" id="appointmentTrackerBtn">📅 Appointment Tracker</div>
+            <button class="mode-toggle" id="themeToggle">☀️ Light Mode</button>
         </div>
     </div>
-
     <div class="stats-bar">
         <div class="stat-pill">📍 Base: PHT (UTC+8)</div>
         <div class="stat-pill" id="lastSyncTime">🔄 Last sync: --</div>
-        <div class="stat-pill">📅 May 26, 2026</div>
+        <div class="stat-pill" id="globalDate"></div>
+        <div class="stat-pill" id="totalLeadsMetric">📊 Total Leads: 14.5k</div>
     </div>
-
-    <div class="grid-2col">
-        <!-- Priority Card -->
+    <div class="dashboard-grid">
         <div class="glass-card">
-            <div class="card-header">
-                <span class="card-title">🎯 REAL-TIME CALL PRIORITY</span>
-                <span id="priorityConfidence" style="font-size:0.7rem;">Confidence: --</span>
-            </div>
+            <div class="card-header"><span class="card-title">🎯 REAL-TIME CALL PRIORITY</span><span id="priorityConfidence">Confidence: --</span></div>
             <div class="priority-zone-large" id="priorityZone">—</div>
             <div id="priorityReason" style="font-size:0.85rem; opacity:0.8;">Analyzing timezones...</div>
             <div class="confidence-meter"><div class="confidence-fill" id="confidenceFill"></div></div>
             <div id="nextBestWindow" style="margin-top: 12px; font-size:0.75rem; background:rgba(255,255,255,0.05); padding:10px; border-radius:20px;"></div>
         </div>
-
-        <!-- Breaks Card -->
         <div class="glass-card">
-            <div class="card-header">
-                <span class="card-title">☕ BREAK SCHEDULE (PHT)</span>
-                <span id="nextBreakCountdown" style="font-size:0.7rem;">--</span>
-            </div>
+            <div class="card-header"><span class="card-title">☕ BREAK SCHEDULE (PHT)</span><span id="nextBreakCountdown" style="font-size:0.7rem;">--</span></div>
             <div class="break-list" id="breakList"></div>
         </div>
+        <div class="glass-card">
+            <div class="card-header"><span class="card-title">📌 SMART STICKY NOTES</span><span id="notesCountBadge" style="background:#00000030; padding:3px 10px; border-radius:20px;">0</span></div>
+            <div id="notesListContainer" class="notes-container"><div class="empty-notes">✨ No notes yet. Click below to add!</div></div>
+            <button id="openModalBtn" class="add-note-inline">➕ Add New Sticky Note</button>
+        </div>
     </div>
-
-    <!-- Live Clocks -->
+    <!-- Appointment Tracker Card -->
+    <div class="glass-card" style="margin-bottom: 28px;">
+        <div class="card-header"><span class="card-title">📊 APPOINTMENT TRACKER</span><span id="achievementBadge" style="font-size:0.7rem;">🎯 Track your progress</span></div>
+        <div class="appointment-stats">
+            <div class="app-stat-card" id="dailyStat"><div class="app-stat-number" id="todayCount">0</div><div class="app-stat-label">Today's Appointments</div><div class="app-stat-goal" id="dailyGoalDisplay">Goal: 3/day</div></div>
+            <div class="app-stat-card" id="weeklyStat"><div class="app-stat-number" id="weekCount">0</div><div class="app-stat-label">This Week</div><div class="app-stat-goal" id="weeklyGoalDisplay">Goal: 15/week</div></div>
+            <div class="app-stat-card" id="monthlyStat"><div class="app-stat-number" id="monthCount">0</div><div class="app-stat-label">This Month</div><div class="app-stat-goal" id="monthlyGoalDisplay">Goal: 60/month</div></div>
+        </div>
+        <button class="calendar-icon-btn" id="openCalendarBtn">📅 Open Calendar & Edit Appointments</button>
+    </div>
     <div class="clocks-scroll" id="clocksContainer"></div>
-
-    <!-- Lead Campaigns -->
     <div class="leads-grid" id="leadsContainer"></div>
-    <div class="footer">🔒 Enterprise-grade timezone sync · Auto-priority engine · Break alerts</div>
+    <div class="footer">🔒 Appointment Tracker · Editable Sticky Notes · Goal Notifications · Opens Campaign in New Tab</div>
 </div>
 
+<!-- Note Modal -->
+<div id="noteModal" class="modal-overlay"><div class="modal-content"><div class="modal-header"><h3>📝 Sticky Note</h3><button class="close-modal" id="closeNoteModal">&times;</button></div><textarea id="modalNoteText" class="modal-textarea" rows="4" placeholder="Write your note..."></textarea><div class="reminder-group"><input type="date" id="modalReminderDate"><input type="time" id="modalReminderTime"></div><button id="modalSubmitBtn" class="modal-submit">🔔 Save Note</button><div id="editingNoteId" style="display:none;"></div></div></div>
+
+<!-- Appointment Calendar Modal -->
+<div id="calendarModal" class="modal-overlay"><div class="modal-content" style="max-width: 600px;"><div class="modal-header"><h3>📅 Appointment Calendar</h3><button class="close-modal" id="closeCalendarModal">&times;</button></div><div id="calendarMonthYear" style="text-align:center; font-weight:700; margin-bottom:10px;"></div><div class="calendar-grid" id="calendarGrid"></div><div class="appointment-input-group"><input type="number" id="selectedAppointmentCount" min="0" step="1" placeholder="Appointments for selected date"><button id="saveAppointmentBtn" class="save-appointment-btn">Save</button></div><div class="goal-settings"><h4 style="margin-bottom:12px;">⚙️ Set Your Goals</h4><div class="goal-row"><label>Daily Goal:</label><input type="number" id="goalDaily" min="1" step="1"><span style="font-size:0.7rem;">(min 3)</span></div><div class="goal-row"><label>Weekly Goal:</label><input type="number" id="goalWeekly" min="1" step="1"><span style="font-size:0.7rem;">(min 15)</span></div><div class="goal-row"><label>Monthly Goal:</label><input type="number" id="goalMonthly" min="1" step="1"><span style="font-size:0.7rem;">(min 60)</span></div><button id="updateGoalsBtn" class="update-goals-btn">Update Goals</button></div></div></div>
+
 <script>
-    // ============================================
-    // CORRECT TIMEZONE HANDLING using IANA names
-    // ============================================
-    const timezones = [
-        { name: "PHT", city: "Manila", tz: "Asia/Manila", abbr: "PHT", region: "base" },
-        { name: "ET", city: "New York", tz: "America/New_York", abbr: "ET", region: "us" },
-        { name: "CT", city: "Chicago", tz: "America/Chicago", abbr: "CT", region: "us" },
-        { name: "MT", city: "Denver", tz: "America/Denver", abbr: "MT", region: "us" },
-        { name: "PT", city: "Los Angeles", tz: "America/Los_Angeles", abbr: "PT", region: "us" }
-    ];
+    // ======================== CORE LOGIC ========================
+    const timezones = [{name:"PHT",city:"Manila",tz:"Asia/Manila",abbr:"PHT",region:"base"},{name:"ET",city:"New York",tz:"America/New_York",abbr:"ET",region:"us"},{name:"CT",city:"Chicago",tz:"America/Chicago",abbr:"CT",region:"us"},{name:"MT",city:"Denver",tz:"America/Denver",abbr:"MT",region:"us"},{name:"PT",city:"Los Angeles",tz:"America/Los_Angeles",abbr:"PT",region:"us"}];
+    const breaks = [{name:"Break 1",startHour:23,startMin:0,endHour:23,endMin:15,display:"11:00 PM – 11:15 PM",emoji:"☕"},{name:"Lunch",startHour:1,startMin:0,endHour:2,endMin:0,display:"1:00 AM – 2:00 AM",emoji:"🍱"},{name:"Break 2",startHour:4,startMin:0,endHour:4,endMin:15,display:"4:00 AM – 4:15 AM",emoji:"☕"}];
+    const leadData = { "CT":{leads:3608,new:2466,open:1140,meetingSet:2,color:"#f39c12",region:"Texas",campaign:"texas"}, "ET":{leads:7465,new:5425,open:2040,meetingSet:0,color:"#e74c3c",region:"Eastern",campaign:"eastern"}, "MT":{leads:750,new:529,open:221,meetingSet:0,color:"#2ecc71",region:"Mountain",campaign:"mountain"}, "PT":{leads:2682,new:1994,open:688,meetingSet:0,color:"#3498db",region:"Pacific",campaign:"pacific"} };
+    function getDateObjInZone(tz){return new Date(new Date().toLocaleString("en-US",{timeZone:tz}));}
+    function getHourInZone(tz){return getDateObjInZone(tz).getHours();}
+    function getPHTMinutes(){let d=getDateObjInZone("Asia/Manila");return d.getHours()*60+d.getMinutes();}
+    function isShiftActive(){let h=getHourInZone("Asia/Manila");return h>=9&&h<18;}
+    function getActiveBreak(){let now=getPHTMinutes();for(let b of breaks){let s=b.startHour*60+b.startMin,e=b.endHour*60+b.endMin;if(now>=s&&now<e)return b;}return null;}
+    function getNextBreak(){let now=getPHTMinutes(),minDiff=Infinity,next=null;for(let b of breaks){let s=b.startHour*60+b.startMin,diff=s-now;if(diff>0&&diff<minDiff){minDiff=diff;next=b;}}return next?{break:next,minutes:minDiff}:null;}
+    function getPriorityZone(){let us=timezones.filter(t=>t.region==="us"),candidates=[];for(let t of us){let h=getHourInZone(t.tz);if(h>=9&&h<17)candidates.push({zone:t.name,hour:h,tz:t.tz});}if(candidates.length===0)return{zone:null,reason:"All US zones outside business hours.",suggestion:"Best window: 5-6PM PHT",confidence:0};candidates.sort((a,b)=>a.hour-b.hour);let best=candidates[0];let conf=Math.min(95,Math.max(30,100-(best.hour-9)*10));return{zone:best.zone,reason:`${best.zone} in business hours (${best.hour}:00)`,suggestion:`Prioritize ${best.zone} leads`,confidence:conf};}
+    function renderClocks(){let html='';for(let tz of timezones){let d=getDateObjInZone(tz.tz);let timeStr=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true});let isBiz=(d.getHours()>=9&&d.getHours()<17);html+=`<div class="clock-card"><div>${tz.abbr} · ${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div><div class="time-digital">${timeStr}</div><div><span class="business-status ${isBiz?'status-open':'status-closed'}">${isBiz?'🟢 Business Hours':'🔴 Off Hours'}</span></div></div>`;}document.getElementById('clocksContainer').innerHTML=html;}
+    function renderBreaks(){let active=getActiveBreak(),next=getNextBreak();let html='';for(let b of breaks){let isActive=active?.name===b.name;html+=`<div class="break-row ${isActive?'active-break':''}"><span class="break-time-badge">${b.display}</span><span>${b.emoji} ${b.name}</span>${isActive?'<span style="margin-left:auto;">🔔 NOW</span>':''}</div>`;}document.getElementById('breakList').innerHTML=html;if(next)document.getElementById('nextBreakCountdown').innerHTML=`⏰ Next: ${next.break.name} in ${Math.floor(next.minutes/60)}h ${next.minutes%60}m`;else document.getElementById('nextBreakCountdown').innerHTML='✅ No more breaks';if(active&&!window._lastBreakNotified&&Notification.permission==='granted'){new Notification("Break Time!",{body:`${active.name} now`});window._lastBreakNotified=true;setTimeout(()=>window._lastBreakNotified=false,60000);}}
+    function renderPriority(){let p=getPriorityZone();let active=isShiftActive();document.getElementById('shiftStatus').innerHTML=active?"🟢 SHIFT ACTIVE (9AM-6PM PHT)":"⚫ OFF SHIFT";if(p.zone){document.getElementById('priorityZone').innerHTML=`🎯 ${p.zone} FIRST`;document.getElementById('priorityReason').innerHTML=p.reason;document.getElementById('nextBestWindow').innerHTML=`💡 ${p.suggestion}`;document.getElementById('priorityConfidence').innerHTML=`Confidence: ${Math.round(p.confidence)}%`;document.getElementById('confidenceFill').style.width=`${p.confidence}%`;}else{document.getElementById('priorityZone').innerHTML=`📋 PREP MODE`;document.getElementById('confidenceFill').style.width='20%';}}
+    function renderLeads(){let html='';for(let[zone,data]of Object.entries(leadData)){html+=`<div class="lead-card"><div class="lead-header" style="background:linear-gradient(135deg,${data.color},${data.color}aa)"><div class="lead-zone">📍 ${zone} · ${data.region}</div><div>${data.leads.toLocaleString()} leads</div></div><div class="lead-stats"><div><div class="lead-stat-number">${data.new.toLocaleString()}</div><div>🆕 New</div></div><div><div class="lead-stat-number">${data.open.toLocaleString()}</div><div>📞 Open</div></div><div><div class="lead-stat-number">${data.meetingSet}</div><div>✅ Meeting</div></div></div><button class="dial-btn" data-zone="${zone}">📞 Start Dialing ${zone}</button></div>`;}document.getElementById('leadsContainer').innerHTML=html;document.querySelectorAll('.dial-btn').forEach(btn=>{btn.addEventListener('click',(e)=>{window.open('https://sales.regen-digital.com/campaigns', '_blank');});});}
+    function updateSyncTime(){document.getElementById('lastSyncTime').innerHTML=`🔄 Last sync: ${new Date().toLocaleTimeString()}`;document.getElementById('globalDate').innerHTML=`📅 ${new Date().toLocaleDateString()}`;let total=Object.values(leadData).reduce((s,l)=>s+l.leads,0);document.getElementById('totalLeadsMetric').innerHTML=`📊 Total Leads: ${total.toLocaleString()}`;}
 
-    // Break times (PHT - 24h for logic, display in 12h)
-    const breaks = [
-        { name: "Break 1", startHour: 23, startMin: 0, endHour: 23, endMin: 15, display: "11:00 PM – 11:15 PM", emoji: "☕" },
-        { name: "Lunch", startHour: 1, startMin: 0, endHour: 2, endMin: 0, display: "1:00 AM – 2:00 AM", emoji: "🍱" },
-        { name: "Break 2", startHour: 4, startMin: 0, endHour: 4, endMin: 15, display: "4:00 AM – 4:15 AM", emoji: "☕" }
-    ];
-
-    // Lead data
-    const leadData = {
-        "CT": { leads: 3608, new: 2466, open: 1140, meetingSet: 2, dnc: 113, invalid: 28, held: 0, campaign: "coconut-digital-us-texas-redesign", color: "#f39c12", region: "Texas" },
-        "ET": { leads: 7465, new: 5425, open: 2040, meetingSet: 0, dnc: 230, invalid: 62, held: 1, campaign: "coconut-digital-us-eastern-redesign", color: "#e74c3c", region: "Eastern" },
-        "MT": { leads: 750, new: 529, open: 221, meetingSet: 0, dnc: 15, invalid: 8, held: 0, campaign: "coconut-digital-us-mountain-redesign", color: "#2ecc71", region: "Mountain" },
-        "PT": { leads: 2682, new: 1994, open: 688, meetingSet: 0, dnc: 50, invalid: 23, held: 0, campaign: "coconut-digital-us-pacific-redesign", color: "#3498db", region: "Pacific" }
-    };
-
-    // ========== HELPER: Get current time in any timezone (RELIABLE) ==========
-    function getTimeInZone(timezoneName) {
-        return new Date().toLocaleString("en-US", { timeZone: timezoneName });
-    }
-
-    function getDateObjInZone(timezoneName) {
-        return new Date(getTimeInZone(timezoneName));
-    }
-
-    function format12HourWithSeconds(date) {
-        return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
-    }
-
-    function format12HourNoSeconds(date) {
-        return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-    }
-
-    // Get current hour (0-23) in specific timezone
-    function getHourInZone(timezoneName) {
-        return getDateObjInZone(timezoneName).getHours();
-    }
-
-    // Get current minutes since midnight in PHT
-    function getPHTMinutes() {
-        let phtDate = getDateObjInZone("Asia/Manila");
-        return phtDate.getHours() * 60 + phtDate.getMinutes();
-    }
-
-    // Check if shift is active (9 AM - 6 PM PHT)
-    function isShiftActive() {
-        let hour = getHourInZone("Asia/Manila");
-        return hour >= 9 && hour < 18;
-    }
-
-    // ========== BREAK LOGIC ==========
-    function getActiveBreak() {
-        let nowMinutes = getPHTMinutes();
-        for (let b of breaks) {
-            let start = b.startHour * 60 + b.startMin;
-            let end = b.endHour * 60 + b.endMin;
-            if (nowMinutes >= start && nowMinutes < end) return b;
-        }
-        return null;
-    }
-
-    function getNextBreak() {
-        let nowMinutes = getPHTMinutes();
-        let minDiff = Infinity;
-        let next = null;
-        for (let b of breaks) {
-            let start = b.startHour * 60 + b.startMin;
-            let diff = start - nowMinutes;
-            if (diff > 0 && diff < minDiff) {
-                minDiff = diff;
-                next = b;
-            }
-        }
-        return next ? { break: next, minutes: minDiff } : null;
-    }
-
-    // ========== PRIORITY ENGINE (RELIABLE) ==========
-    // Returns which US zone is in business hours (9AM-5PM local)
-    function getPriorityZone() {
-        const usZones = timezones.filter(tz => tz.region === "us");
-        let candidates = [];
-        
-        for (let tz of usZones) {
-            let localHour = getHourInZone(tz.tz);
-            let isBusiness = (localHour >= 9 && localHour < 17);
-            if (isBusiness) {
-                candidates.push({ zone: tz.name, hour: localHour, tz: tz.tz });
-            }
-        }
-        
-        if (candidates.length === 0) {
-            return { 
-                zone: null, 
-                reason: "All US zones are outside business hours (9AM-5PM local).", 
-                suggestion: "Best time: Call ET/CT at 5-6PM PHT (6-7AM their time - early risers)",
-                confidence: 0
-            };
-        }
-        
-        // Sort by earliest hour (closest to 9AM)
-        candidates.sort((a,b) => a.hour - b.hour);
-        let best = candidates[0];
-        let confidence = Math.max(30, 100 - (best.hour - 9) * 10);
-        
-        return { 
-            zone: best.zone, 
-            reason: `${best.zone} is currently at ${format12HourNoSeconds(getDateObjInZone(best.tz))} local — within business hours.`,
-            suggestion: `Focus on ${best.zone} leads now.`,
-            confidence: Math.min(95, confidence),
-            hour: best.hour
-        };
-    }
-
-    // ========== RENDER CLOCKS ==========
-    function renderClocks() {
-        let container = document.getElementById('clocksContainer');
-        let html = '';
-        
-        for (let tz of timezones) {
-            let date = getDateObjInZone(tz.tz);
-            let timeStr = format12HourWithSeconds(date);
-            let hour = date.getHours();
-            let isBusiness = (hour >= 9 && hour < 17);
-            let dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-            
-            html += `
-                <div class="clock-card">
-                    <div class="timezone-name">${tz.abbr} · ${dateStr}</div>
-                    <div class="timezone-city">${tz.city}</div>
-                    <div class="time-digital">${timeStr}</div>
-                    <div>
-                        <span class="business-status ${isBusiness ? 'status-open' : 'status-closed'}">
-                            ${isBusiness ? '🟢 Business Hours' : '🔴 Off Hours'}
-                        </span>
-                    </div>
-                </div>
-            `;
-        }
-        container.innerHTML = html;
-    }
-
-    // ========== RENDER BREAKS ==========
-    function renderBreaks() {
-        let container = document.getElementById('breakList');
-        let activeBreak = getActiveBreak();
-        let nextBreak = getNextBreak();
-        
-        let html = '';
-        for (let b of breaks) {
-            let isActive = (activeBreak && activeBreak.name === b.name);
-            html += `
-                <div class="break-row ${isActive ? 'active-break' : ''}">
-                    <span class="break-time-badge">${b.display}</span>
-                    <span>${b.emoji} ${b.name}</span>
-                    ${isActive ? '<span style="margin-left:auto; color:#f59e0b;">🔔 NOW</span>' : ''}
-                </div>
-            `;
-        }
-        container.innerHTML = html;
-        
-        if (nextBreak) {
-            let mins = nextBreak.minutes;
-            document.getElementById('nextBreakCountdown').innerHTML = `⏰ Next: ${nextBreak.break.name} in ${Math.floor(mins/60)}h ${mins%60}m`;
-        } else {
-            document.getElementById('nextBreakCountdown').innerHTML = `✅ No more breaks`;
-        }
-        
-        // Break alert notification
-        if (activeBreak && !window._lastBreakNotified) {
-            if (Notification.permission === "granted") {
-                new Notification("🔔 Break Time!", { body: `${activeBreak.name} (${activeBreak.display})`, icon: "https://cdn-icons-png.flaticon.com/512/190/190463.png" });
-            }
-            window._lastBreakNotified = true;
-            setTimeout(() => { window._lastBreakNotified = false; }, 60000);
-        }
-    }
-
-    // ========== RENDER PRIORITY ==========
-    function renderPriority() {
-        let priority = getPriorityZone();
-        let shiftActive = isShiftActive();
-        
-        document.getElementById('shiftStatus').innerHTML = shiftActive ? "🟢 SHIFT ACTIVE (9AM-6PM PHT)" : "⚫ OFF SHIFT";
-        
-        if (priority.zone) {
-            document.getElementById('priorityZone').innerHTML = `🎯 ${priority.zone} FIRST`;
-            document.getElementById('priorityReason').innerHTML = priority.reason;
-            document.getElementById('nextBestWindow').innerHTML = `💡 ${priority.suggestion}`;
-            document.getElementById('priorityConfidence').innerHTML = `Confidence: ${Math.round(priority.confidence)}%`;
-            document.getElementById('confidenceFill').style.width = `${priority.confidence}%`;
-        } else {
-            document.getElementById('priorityZone').innerHTML = `📋 PREP MODE`;
-            document.getElementById('priorityReason').innerHTML = priority.reason;
-            document.getElementById('nextBestWindow').innerHTML = `💡 ${priority.suggestion}`;
-            document.getElementById('priorityConfidence').innerHTML = `Confidence: Low`;
-            document.getElementById('confidenceFill').style.width = `20%`;
-        }
-    }
-
-    // ========== RENDER LEADS ==========
-    function renderLeads() {
-        let container = document.getElementById('leadsContainer');
-        let html = '';
-        
-        for (let [zone, data] of Object.entries(leadData)) {
-            html += `
-                <div class="lead-card">
-                    <div class="lead-header" style="background: linear-gradient(135deg, ${data.color}, ${data.color}aa);">
-                        <div class="lead-zone">📍 ${zone} · ${data.region}</div>
-                        <div style="font-size:0.7rem;">${data.leads.toLocaleString()} total leads</div>
-                    </div>
-                    <div class="lead-stats">
-                        <div class="lead-stat-item"><div class="lead-stat-number">${data.new.toLocaleString()}</div><div class="lead-stat-label">🆕 New</div></div>
-                        <div class="lead-stat-item"><div class="lead-stat-number">${data.open.toLocaleString()}</div><div class="lead-stat-label">📞 Open</div></div>
-                        <div class="lead-stat-item"><div class="lead-stat-number">${data.meetingSet}</div><div class="lead-stat-label">✅ Meeting Set</div></div>
-                        <div class="lead-stat-item"><div class="lead-stat-number">${data.dnc}</div><div class="lead-stat-label">🚫 DNC</div></div>
-                        <div class="lead-stat-item"><div class="lead-stat-number">${data.invalid}</div><div class="lead-stat-label">⚠️ Invalid</div></div>
-                        <div class="lead-stat-item"><div class="lead-stat-number">${data.held}</div><div class="lead-stat-label">📌 Held</div></div>
-                    </div>
-                    <button class="dial-btn" data-campaign="${data.campaign}" data-zone="${zone}">📞 Start Dialing ${zone}</button>
-                </div>
-            `;
-        }
-        container.innerHTML = html;
-        
-        document.querySelectorAll('.dial-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                let zone = btn.getAttribute('data-zone');
-                let campaign = btn.getAttribute('data-campaign');
-                alert(`📞 Launching dialer for ${zone}\nCampaign: ${campaign}\n\n🔗 Integration ready for your VoIP system.`);
-            });
-        });
-    }
-
-    // Update last sync time
-    function updateSyncTime() {
-        let now = new Date();
-        document.getElementById('lastSyncTime').innerHTML = `🔄 Last sync: ${now.toLocaleTimeString()}`;
-    }
-
-    // Full refresh
-    function refreshAll() {
-        renderClocks();
-        renderBreaks();
-        renderPriority();
-        updateSyncTime();
-    }
-
-    // ========== INITIALIZATION ==========
-    // Request notification permission
-    if (Notification.permission !== "granted" && Notification.permission !== "denied") {
-        Notification.requestPermission();
-    }
-
-    // Theme toggle
-    document.getElementById('themeToggle').addEventListener('click', () => {
-        document.body.classList.toggle('light');
-    });
-
-    // Load leads
-    renderLeads();
+    // ======================== STICKY NOTES WITH EDIT ========================
+    let notesArray = [];
+    function saveNotes(){localStorage.setItem('shiftpro_notes_data',JSON.stringify(notesArray));}
+    function loadNotes(){let stored=localStorage.getItem('shiftpro_notes_data');if(stored){notesArray=JSON.parse(stored);let now=Date.now();notesArray=notesArray.filter(n=>!n.reminderTimestamp||n.reminderTimestamp>now-86400000);saveNotes();}else{notesArray=[];}renderNotesList();}
+    function addOrUpdateNote(id,text,reminderTimestamp){if(!text.trim())return false;if(id&&notesArray.find(n=>n.id==id)){notesArray=notesArray.map(n=>n.id==id?{...n,text:text.trim(),reminderTimestamp:reminderTimestamp}:n);}else{notesArray.unshift({id:Date.now()+Math.random(),text:text.trim(),reminderTimestamp:reminderTimestamp,createdAt:Date.now(),notified:false});}saveNotes();renderNotesList();return true;}
+    function deleteNote(id){notesArray=notesArray.filter(n=>n.id!=id);saveNotes();renderNotesList();}
+    function checkReminders(){let now=Date.now(),updates=false;notesArray.forEach(n=>{if(n.reminderTimestamp&&n.reminderTimestamp<=now&&!n.notified){n.notified=true;updates=true;if(Notification.permission==='granted')new Notification("⏰ Reminder",{body:n.text.substring(0,100)});}});if(updates){saveNotes();renderNotesList();}}
+    function escapeHtml(str){return str.replace(/[&<>]/g,m=>m==='&'?'&amp;':m==='<'?'&lt;':'&gt;');}
+    function renderNotesList(){let container=document.getElementById('notesListContainer'),countSpan=document.getElementById('notesCountBadge');if(!container)return;if(notesArray.length===0){container.innerHTML='<div class="empty-notes">📝 No sticky notes. Click below to add!</div>';if(countSpan)countSpan.innerText='0';return;}if(countSpan)countSpan.innerText=notesArray.length;let html='',now=Date.now();for(let note of notesArray){let reminderHtml=note.reminderTimestamp?`<div class="reminder-badge">🔔 ${new Date(note.reminderTimestamp).toLocaleString()}</div>`:'<div class="reminder-badge" style="background:#6c757d;">📌 No reminder</div>';html+=`<div class="note-card" data-id="${note.id}"><div class="note-actions"><button class="note-btn edit-note-btn" data-id="${note.id}" data-text="${escapeHtml(note.text)}" data-reminder="${note.reminderTimestamp||''}">✏️</button><button class="note-btn delete-note-btn" data-id="${note.id}">🗑️</button></div><div class="note-text">${escapeHtml(note.text)}</div><div class="note-meta"><span>📅 ${new Date(note.createdAt).toLocaleString()}</span>${reminderHtml}</div></div>`;}container.innerHTML=html;document.querySelectorAll('.delete-note-btn').forEach(btn=>btn.addEventListener('click',(e)=>{e.stopPropagation();deleteNote(parseFloat(btn.getAttribute('data-id')));}));document.querySelectorAll('.edit-note-btn').forEach(btn=>{btn.addEventListener('click',(e)=>{e.stopPropagation();let id=parseFloat(btn.getAttribute('data-id'));let text=btn.getAttribute('data-text');let reminder=btn.getAttribute('data-reminder');document.getElementById('editingNoteId').innerText=id;document.getElementById('modalNoteText').value=text;if(reminder&&reminder!='null'&&reminder!=''){let d=new Date(parseFloat(reminder));document.getElementById('modalReminderDate').value=d.toISOString().split('T')[0];document.getElementById('modalReminderTime').value=d.toTimeString().slice(0,5);}else{document.getElementById('modalReminderDate').value='';document.getElementById('modalReminderTime').value='';}document.getElementById('noteModal').classList.add('active');});});}
     
-    // Start refresh every second
-    refreshAll();
-    setInterval(refreshAll, 1000);
+    // ======================== APPOINTMENT TRACKER ========================
+    let appointmentData = {};
+    let goals = { daily: 3, weekly: 15, monthly: 60 };
+    function loadAppointments(){let stored=localStorage.getItem('shiftpro_appointments');if(stored)appointmentData=JSON.parse(stored);else appointmentData={};let goalStored=localStorage.getItem('shiftpro_goals');if(goalStored)goals=JSON.parse(goalStored);else{goals={daily:3,weekly:15,monthly:60};}updateAppointmentDisplay();}
+    function saveAppointments(){localStorage.setItem('shiftpro_appointments',JSON.stringify(appointmentData));localStorage.setItem('shiftpro_goals',JSON.stringify(goals));updateAppointmentDisplay();}
+    function getTodayKey(){return new Date().toISOString().split('T')[0];}
+    function getWeekKey(date){let d=new Date(date);let day=d.getDay();let start=new Date(d);start.setDate(d.getDate()-day+(day===0?-6:1));return start.toISOString().split('T')[0];}
+    function getMonthKey(date){return date.substring(0,7);}
+    function getDayTotal(dateKey){return appointmentData[dateKey]||0;}
+    function getWeekTotal(dateKey){let total=0;let startDate=new Date(dateKey);for(let i=0;i<7;i++){let d=new Date(startDate);d.setDate(startDate.getDate()+i);let key=d.toISOString().split('T')[0];total+=appointmentData[key]||0;}return total;}
+    function getMonthTotal(monthKey){let total=0;for(let[key,val]of Object.entries(appointmentData)){if(key.startsWith(monthKey))total+=val;}return total;}
+    function updateAppointmentDisplay(){let today=getTodayKey();let todayCount=getDayTotal(today);let weekStart=getWeekKey(new Date());let weekCount=getWeekTotal(weekStart);let monthKey=getMonthKey(today);let monthCount=getMonthTotal(monthKey);document.getElementById('todayCount').innerText=todayCount;document.getElementById('weekCount').innerText=weekCount;document.getElementById('monthCount').innerText=monthCount;document.getElementById('dailyGoalDisplay').innerHTML=`Goal: ${goals.daily}/day`;document.getElementById('weeklyGoalDisplay').innerHTML=`Goal: ${goals.weekly}/week`;document.getElementById('monthlyGoalDisplay').innerHTML=`Goal: ${goals.monthly}/month`;let dailyCard=document.getElementById('dailyStat');let weeklyCard=document.getElementById('weeklyStat');let monthlyCard=document.getElementById('monthlyStat');if(todayCount>=goals.daily)dailyCard.classList.add('achieved');else dailyCard.classList.remove('achieved');if(weekCount>=goals.weekly)weeklyCard.classList.add('achieved');else weeklyCard.classList.remove('achieved');if(monthCount>=goals.monthly)monthlyCard.classList.add('achieved');else monthlyCard.classList.remove('achieved');checkGoalAchievements(todayCount,weekCount,monthCount);}
+    let lastNotified={daily:0,weekly:0,monthly:0};
+    function checkGoalAchievements(daily,weekly,monthly){let now=Date.now();if(daily>=goals.daily&&lastNotified.daily<Date.now()-86400000){if(Notification.permission==='granted')new Notification("🎉 Daily Goal Achieved!",{body:`You've reached ${daily}/${goals.daily} appointments today!`});lastNotified.daily=Date.now();}if(weekly>=goals.weekly&&lastNotified.weekly<Date.now()-86400000){if(Notification.permission==='granted')new Notification("🎉 Weekly Goal Achieved!",{body:`${weekly}/${goals.weekly} appointments this week!`});lastNotified.weekly=Date.now();}if(monthly>=goals.monthly&&lastNotified.monthly<Date.now()-86400000){if(Notification.permission==='granted')new Notification("🎉 Monthly Goal Achieved!",{body:`${monthly}/${goals.monthly} appointments this month!`});lastNotified.monthly=Date.now();}}
+    function setAppointment(dateKey,count){if(count<0)count=0;appointmentData[dateKey]=count;saveAppointments();updateAppointmentDisplay();}
+    
+    let selectedDate=null;
+    function renderCalendar(year,month){let firstDay=new Date(year,month,1);let lastDay=new Date(year,month+1,0);let startDay=firstDay.getDay();let html='<div style="display:contents;">';for(let i=0;i<startDay;i++)html+=`<div class="calendar-day"></div>`;for(let d=1;d<=lastDay.getDate();d++){let dateKey=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;let count=appointmentData[dateKey]||0;let isToday=dateKey===getTodayKey();html+=`<div class="calendar-day ${selectedDate===dateKey?'selected':''}" data-date="${dateKey}"><div class="day-num">${d}${isToday?' 🟢':''}</div><div class="app-count">${count} appt</div></div>`;}html+='</div>';document.getElementById('calendarGrid').innerHTML=html;document.querySelectorAll('.calendar-day[data-date]').forEach(el=>{el.addEventListener('click',()=>{selectedDate=el.getAttribute('data-date');document.getElementById('selectedAppointmentCount').value=appointmentData[selectedDate]||0;renderCalendar(year,month);});});}
+    function openCalendarModal(){let today=new Date();let year=today.getFullYear(),month=today.getMonth();selectedDate=getTodayKey();document.getElementById('calendarMonthYear').innerHTML=`${year}年 ${month+1}月`;renderCalendar(year,month);document.getElementById('selectedAppointmentCount').value=appointmentData[selectedDate]||0;document.getElementById('calendarModal').classList.add('active');}
+    
+    // Modal Controls
+    const noteModal=document.getElementById('noteModal'),calendarModalElem=document.getElementById('calendarModal');
+    document.getElementById('openModalBtn').addEventListener('click',()=>{document.getElementById('editingNoteId').innerText='';document.getElementById('modalNoteText').value='';document.getElementById('modalReminderDate').value='';document.getElementById('modalReminderTime').value='';noteModal.classList.add('active');});
+    document.getElementById('closeNoteModal').addEventListener('click',()=>noteModal.classList.remove('active'));
+    document.getElementById('modalSubmitBtn').addEventListener('click',()=>{let text=document.getElementById('modalNoteText').value.trim();let reminder=null;if(document.getElementById('modalReminderDate').value&&document.getElementById('modalReminderTime').value){let dt=new Date(`${document.getElementById('modalReminderDate').value}T${document.getElementById('modalReminderTime').value}:00`);if(dt.getTime()>Date.now())reminder=dt.getTime();}let editId=document.getElementById('editingNoteId').innerText;if(editId)addOrUpdateNote(parseFloat(editId),text,reminder);else addOrUpdateNote(null,text,reminder);noteModal.classList.remove('active');});
+    document.getElementById('appointmentTrackerBtn').addEventListener('click',openCalendarModal);
+    document.getElementById('openCalendarBtn').addEventListener('click',openCalendarModal);
+    document.getElementById('closeCalendarModal').addEventListener('click',()=>calendarModalElem.classList.remove('active'));
+    document.getElementById('saveAppointmentBtn').addEventListener('click',()=>{if(selectedDate){let count=parseInt(document.getElementById('selectedAppointmentCount').value)||0;setAppointment(selectedDate,count);openCalendarModal();}});
+    document.getElementById('updateGoalsBtn').addEventListener('click',()=>{let newDaily=Math.max(3,parseInt(document.getElementById('goalDaily').value)||3);let newWeekly=Math.max(15,parseInt(document.getElementById('goalWeekly').value)||15);let newMonthly=Math.max(60,parseInt(document.getElementById('goalMonthly').value)||60);goals={daily:newDaily,weekly:newWeekly,monthly:newMonthly};saveAppointments();updateAppointmentDisplay();alert(`Goals updated! Daily:${newDaily}, Weekly:${newWeekly}, Monthly:${newMonthly}`);calendarModalElem.classList.remove('active');});
+    document.getElementById('goalDaily').value=goals.daily;document.getElementById('goalWeekly').value=goals.weekly;document.getElementById('goalMonthly').value=goals.monthly;
+    
+    // Theme
+    document.getElementById('themeToggle').addEventListener('click',()=>{document.body.classList.toggle('dark');document.getElementById('themeToggle').textContent=document.body.classList.contains('dark')?'☀️ Light Mode':'🌙 Dark Mode';});
+    
+    // Init
+    if(Notification.permission!=="granted"&&Notification.permission!=="denied")Notification.requestPermission();
+    renderLeads();loadNotes();loadAppointments();setInterval(()=>{renderClocks();renderBreaks();renderPriority();updateSyncTime();checkReminders();updateAppointmentDisplay();},1000);setInterval(checkReminders,10000);renderClocks();renderBreaks();renderPriority();updateSyncTime();
 </script>
 </body>
 </html>
