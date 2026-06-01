@@ -3,511 +3,531 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>ShiftPro | Enterprise Command Center + Vocabulary Builder</title>
+    <title>ShiftPro | Enterprise Command Center</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         :root {
-            --bg-gradient-start: #eef2f8;
-            --bg-gradient-end: #dce3ec;
-            --card-bg: rgba(255,255,255,0.85);
-            --card-border: rgba(0,0,0,0.08);
-            --text-primary: #1e293b;
-            --text-secondary: #475569;
-            --header-bg: rgba(240, 245, 255, 0.85);
-            --stat-pill-bg: rgba(255,255,255,0.7);
-            --clock-bg: rgba(255,255,255,0.7);
-            --break-row-bg: rgba(0,0,0,0.03);
-            --note-bg: #fff9e8;
-            --modal-bg: white;
-            --modal-border: #ddd;
-            --prep-mode-bg: rgba(100, 100, 140, 0.3);
-            --vocab-bg: rgba(139, 92, 246, 0.15);
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark-bg: #0f172a;
+            --light-bg: #f8fafc;
+            --text-light: #f1f5f9;
+            --text-dark: #1e293b;
+            --card-bg-light: rgba(255,255,255,0.9);
+            --card-bg-dark: rgba(15, 23, 42, 0.85);
         }
-        body.dark {
-            --bg-gradient-start: #0a0e1a;
-            --bg-gradient-end: #06080f;
-            --card-bg: rgba(12, 20, 35, 0.7);
-            --card-border: rgba(255,255,255,0.08);
-            --text-primary: #f1f5f9;
-            --text-secondary: #94a3b8;
-            --header-bg: rgba(15, 25, 45, 0.6);
-            --stat-pill-bg: rgba(0,0,0,0.4);
-            --clock-bg: rgba(10, 18, 30, 0.6);
-            --break-row-bg: rgba(255,255,255,0.04);
-            --note-bg: rgba(255,245,190,0.95);
-            --modal-bg: linear-gradient(135deg, #1a2635, #0f172a);
-            --modal-border: rgba(255,255,255,0.2);
-            --prep-mode-bg: rgba(30, 30, 50, 0.5);
-            --vocab-bg: rgba(139, 92, 246, 0.2);
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            min-height: 100vh;
+            color: var(--text-light);
+            transition: all 0.3s;
         }
-        body { font-family: 'Inter', sans-serif; background: radial-gradient(circle at 20% 30%, var(--bg-gradient-start), var(--bg-gradient-end)); min-height: 100vh; padding: 24px; transition: all 0.3s ease; color: var(--text-primary); }
-        .container { max-width: 1600px; margin: 0 auto; }
-        .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 28px; background: var(--header-bg); backdrop-filter: blur(20px); border-radius: 48px; padding: 16px 28px; border: 1px solid var(--card-border); }
-        h1 { font-size: 1.6rem; font-weight: 700; background: linear-gradient(135deg, #fff, #7bc5f7); -webkit-background-clip: text; background-clip: text; color: transparent; }
-        .status-group { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-        .shift-badge { background: linear-gradient(135deg, #10b981, #059669); padding: 8px 20px; border-radius: 40px; color: white; font-weight: 600; font-size: 0.8rem; }
-        .connection-badge { background: #2ecc71; padding: 8px 16px; border-radius: 40px; font-size: 0.7rem; font-weight: 600; display: flex; align-items: center; gap: 6px; color: white; cursor: pointer; transition: 0.2s; }
-        .connection-badge:hover { transform: scale(1.02); background: #27ae60; }
-        .mode-toggle { background: rgba(255,255,255,0.12); border: none; padding: 8px 22px; border-radius: 40px; color: white; cursor: pointer; font-weight: 500; transition: 0.2s; }
-        body:not(.dark) .mode-toggle { background: #2c3e66; color: white; }
-        .stats-bar { display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
-        .stat-pill { background: var(--stat-pill-bg); backdrop-filter: blur(8px); padding: 10px 20px; border-radius: 60px; font-size: 0.8rem; color: var(--text-primary); cursor: pointer; transition: 0.2s; }
-        .stat-pill:hover { transform: translateY(-2px); }
-        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 24px; margin-bottom: 28px; }
-        .glass-card { background: var(--card-bg); backdrop-filter: blur(18px); border-radius: 32px; padding: 24px; border: 1px solid var(--card-border); transition: all 0.3s ease; color: var(--text-primary); }
-        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
-        .card-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; font-weight: 600; color: var(--text-secondary); }
-        .priority-zone-large { font-size: 3rem; font-weight: 800; margin: 12px 0; }
-        .priority-active { background: linear-gradient(135deg, #f59e0b, #ef4444); -webkit-background-clip: text; background-clip: text; color: transparent; }
-        .priority-prep { background: linear-gradient(135deg, #6b7280, #4b5563); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        body.light {
+            background: linear-gradient(135deg, #e0e7ff 0%, #f1f5f9 100%);
+            color: var(--text-dark);
+        }
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: 280px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255,255,255,0.1);
+            transform: translateX(0);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        body.light .sidebar {
+            background: rgba(255,255,255,0.95);
+            border-right: 1px solid rgba(0,0,0,0.1);
+        }
+        .sidebar.collapsed {
+            transform: translateX(-280px);
+        }
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sidebar-header h2 { font-size: 1.2rem; background: linear-gradient(135deg, #8b5cf6, #3b82f6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .sidebar-menu { padding: 20px; }
+        .menu-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 8px; border-radius: 12px; cursor: pointer; transition: 0.2s; color: inherit; text-decoration: none; }
+        .menu-item:hover { background: rgba(59,130,246,0.2); }
+        .menu-item.active { background: var(--primary); color: white; }
+        .menu-item i { width: 24px; }
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            padding: 24px;
+            transition: margin-left 0.3s ease;
+            min-height: 100vh;
+        }
+        .main-content.expanded {
+            margin-left: 0;
+        }
+        /* Page Container */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .page.active-page {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Toggle Button */
+        .toggle-sidebar {
+            position: fixed;
+            left: 290px;
+            top: 20px;
+            background: var(--primary);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            z-index: 1001;
+            transition: left 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        .toggle-sidebar.collapsed {
+            left: 20px;
+        }
+        /* Header */
+        .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 28px; padding: 16px 24px; background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border-radius: 24px; }
+        .status-group { display: flex; gap: 12px; flex-wrap: wrap; }
+        .badge { padding: 8px 20px; border-radius: 40px; font-weight: 600; font-size: 0.8rem; }
+        .badge-success { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+        .badge-info { background: #2ecc71; color: white; cursor: pointer; }
+        .mode-toggle { background: rgba(255,255,255,0.2); border: none; padding: 8px 22px; border-radius: 40px; cursor: pointer; font-weight: 500; color: inherit; }
+        /* Cards */
+        .section-card { background: var(--card-bg-dark); backdrop-filter: blur(12px); border-radius: 28px; padding: 24px; margin-bottom: 24px; border: 1px solid rgba(255,255,255,0.1); transition: all 0.3s; }
+        body.light .section-card { background: var(--card-bg-light); border: 1px solid rgba(0,0,0,0.08); }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+        .section-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; font-weight: 600; opacity: 0.7; }
+        .grid-2col { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 24px; margin-bottom: 24px; }
+        .priority-zone { font-size: 2.5rem; font-weight: 800; margin: 12px 0; }
         .confidence-meter { height: 6px; background: rgba(255,255,255,0.2); border-radius: 10px; overflow: hidden; margin: 16px 0; }
         .confidence-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #10b981, #f59e0b); border-radius: 10px; transition: width 0.5s; }
-        .prep-mode-fill { background: linear-gradient(90deg, #6b7280, #9ca3af); }
-        .break-list { display: flex; flex-direction: column; gap: 12px; }
-        .break-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--break-row-bg); border-radius: 24px; }
-        .break-time-badge { font-family: monospace; font-weight: 700; background: #1e2a3a; padding: 4px 12px; border-radius: 30px; font-size: 0.8rem; color: white; }
-        .active-break { background: linear-gradient(135deg, #f59e0b20, #f59e0b05); border-left: 3px solid #f59e0b; }
-        .notes-container { max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
-        .note-card { background: var(--note-bg); border-radius: 20px; padding: 12px; border-left: 5px solid #f4b942; position: relative; }
-        .note-text { font-size: 0.85rem; font-weight: 500; color: #2d2a1a; margin-bottom: 6px; word-break: break-word; padding-right: 60px; }
-        .note-meta { display: flex; justify-content: space-between; font-size: 0.65rem; color: #7c6b3a; flex-wrap: wrap; gap: 6px; }
-        .reminder-badge { background: #e67e22; color: white; padding: 2px 8px; border-radius: 20px; font-size: 0.65rem; }
-        .note-actions { position: absolute; top: 8px; right: 8px; display: flex; gap: 5px; }
-        .note-btn { background: rgba(0,0,0,0.15); border: none; border-radius: 20px; width: 24px; height: 24px; cursor: pointer; font-size: 12px; transition: 0.1s; }
-        .note-btn:hover { background: #3b82f6; color: white; }
-        .delete-note-btn:hover { background: #e74c3c; color: white; }
-        .empty-notes { text-align: center; padding: 30px 10px; color: var(--text-secondary); font-style: italic; }
-        .add-note-inline { background: linear-gradient(135deg, #3b82f6, #2563eb); border: none; border-radius: 40px; padding: 10px; color: white; font-weight: 600; cursor: pointer; width: 100%; margin-top: 8px; }
-        .appointment-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
-        .app-stat-card { background: rgba(0,0,0,0.2); border-radius: 20px; padding: 12px; text-align: center; transition: 0.2s; cursor: pointer; }
-        .app-stat-card.achieved { background: #10b98130; border: 1px solid #10b981; }
-        .app-stat-number { font-size: 1.8rem; font-weight: 800; }
-        .app-stat-label { font-size: 0.7rem; opacity: 0.8; margin-top: 4px; }
-        .app-stat-goal { font-size: 0.7rem; margin-top: 4px; }
-        .analytics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
-        .metric-card { background: rgba(0,0,0,0.2); border-radius: 24px; padding: 16px; text-align: center; transition: 0.2s; }
+        .vocab-container { background: rgba(139,92,246,0.15); border-radius: 24px; padding: 20px; margin-top: 16px; }
+        .vocab-controls { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+        .vocab-count-input { background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.2); border-radius: 40px; padding: 10px 16px; width: 80px; color: inherit; }
+        .btn-primary { background: linear-gradient(135deg, #8b5cf6, #7c3aed); border: none; border-radius: 40px; padding: 10px 24px; color: white; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-success { background: linear-gradient(135deg, #10b981, #059669); }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); padding: 8px 16px; border-radius: 40px; cursor: pointer; color: inherit; }
+        .vocab-words-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; max-height: 200px; overflow-y: auto; }
+        .vocab-word-item { background: rgba(0,0,0,0.2); border-radius: 40px; padding: 10px 18px; cursor: pointer; transition: 0.1s; display: inline-flex; align-items: center; gap: 12px; }
+        .vocab-word-item:hover { background: var(--primary); transform: scale(1.02); }
+        .vocab-word-item .star-btn { background: none; border: none; color: #fbbf24; cursor: pointer; font-size: 1rem; padding: 0 4px; }
+        .word-meaning-popup { display: none; margin-top: 8px; font-size: 0.75rem; opacity: 0.8; padding: 8px 12px; background: rgba(0,0,0,0.3); border-radius: 20px; }
+        .analytics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+        .metric-card { background: rgba(0,0,0,0.2); border-radius: 20px; padding: 20px; text-align: center; }
         .metric-value { font-size: 2rem; font-weight: 800; }
         .metric-label { font-size: 0.7rem; opacity: 0.7; margin-top: 4px; }
-        .action-buttons { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
-        .action-btn { background: rgba(0,0,0,0.2); border: none; border-radius: 40px; padding: 10px 20px; color: var(--text-primary); cursor: pointer; transition: 0.2s; font-size: 0.8rem; }
-        .action-btn:hover { background: var(--info, #3b82f6); color: white; }
-        .calendar-icon-btn { background: linear-gradient(135deg, #8b5cf6, #7c3aed); border: none; border-radius: 40px; padding: 12px; color: white; font-weight: 600; cursor: pointer; width: 100%; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-        /* Vocabulary Builder Styles */
-        .vocab-container { background: var(--vocab-bg); border-radius: 24px; padding: 16px; margin-top: 16px; }
-        .vocab-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
-        .vocab-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-        .vocab-count-input { background: rgba(0,0,0,0.2); border: 1px solid var(--card-border); border-radius: 40px; padding: 8px 16px; width: 80px; text-align: center; color: var(--text-primary); font-weight: 600; }
-        .vocab-generate-btn { background: linear-gradient(135deg, #8b5cf6, #7c3aed); border: none; border-radius: 40px; padding: 8px 20px; color: white; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 8px; }
-        .vocab-generate-btn:hover { transform: scale(0.98); opacity: 0.9; }
-        .vocab-words-list { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; min-height: 80px; }
-        .vocab-word-card { background: rgba(0,0,0,0.15); border-radius: 20px; padding: 10px 18px; font-weight: 600; font-size: 1rem; transition: 0.1s; cursor: pointer; }
-        .vocab-word-card:hover { background: #8b5cf6; transform: scale(1.05); color: white; }
-        .vocab-word-card .meaning { font-size: 0.7rem; opacity: 0.7; margin-top: 4px; font-weight: normal; }
-        .vocab-empty { text-align: center; padding: 20px; color: var(--text-secondary); font-style: italic; }
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); z-index: 2000; display: flex; align-items: center; justify-content: center; visibility: hidden; opacity: 0; transition: 0.2s; }
-        .modal-overlay.active { visibility: visible; opacity: 1; }
-        .modal-content { background: var(--modal-bg); border-radius: 40px; max-width: 550px; width: 90%; padding: 28px; border: 1px solid var(--modal-border); max-height: 85vh; overflow-y: auto; }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .modal-header h3 { font-size: 1.3rem; background: linear-gradient(135deg, #f59e0b, #f97316); -webkit-background-clip: text; background-clip: text; color: transparent; }
-        .close-modal { background: none; border: none; font-size: 32px; cursor: pointer; color: var(--text-secondary); }
-        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin: 20px 0; }
-        .calendar-day { background: rgba(0,0,0,0.1); border-radius: 12px; padding: 10px 5px; text-align: center; cursor: pointer; transition: 0.1s; }
-        .calendar-day:hover { background: #3b82f6; color: white; }
-        .calendar-day.selected { background: #3b82f6; color: white; }
-        .calendar-day .day-num { font-weight: 700; font-size: 1rem; }
-        .calendar-day .app-count { font-size: 0.7rem; margin-top: 4px; }
-        .appointment-input-group { display: flex; gap: 12px; margin: 20px 0; align-items: center; flex-wrap: wrap; }
-        .appointment-input-group input { flex: 1; padding: 12px; border-radius: 40px; border: 1px solid #ccc; font-size: 1rem; background: white; color: #1e293b; }
-        .save-appointment-btn { background: #10b981; border: none; border-radius: 40px; padding: 12px 24px; color: white; font-weight: 600; cursor: pointer; }
-        .goal-settings { background: rgba(0,0,0,0.1); border-radius: 24px; padding: 16px; margin-top: 20px; }
-        .goal-row { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
-        .goal-row label { width: 80px; font-weight: 600; }
-        .goal-row input { flex: 1; padding: 8px 12px; border-radius: 40px; border: 1px solid #ccc; background: white; color: #1e293b; }
-        .update-goals-btn { background: #8b5cf6; border: none; border-radius: 40px; padding: 10px; color: white; font-weight: 600; cursor: pointer; width: 100%; margin-top: 12px; }
-        .clocks-scroll { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
-        .clock-card { background: var(--clock-bg); backdrop-filter: blur(12px); border-radius: 28px; padding: 18px; text-align: center; }
-        .time-digital { font-family: monospace; font-size: 1.6rem; font-weight: 700; margin: 10px 0; }
-        .business-status { font-size: 0.7rem; padding: 4px 10px; border-radius: 30px; display: inline-block; }
-        .status-open { background: #10b98120; color: #10b981; }
-        .status-closed { background: #ef444420; color: #ef4444; }
+        .appointment-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+        .app-stat-card { background: rgba(0,0,0,0.2); border-radius: 20px; padding: 16px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .app-stat-card.achieved { background: #10b98130; border: 1px solid #10b981; }
+        .app-stat-number { font-size: 1.8rem; font-weight: 800; }
+        .clocks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .clock-card { background: rgba(0,0,0,0.2); border-radius: 24px; padding: 16px; text-align: center; }
+        .time-digital { font-family: monospace; font-size: 1.3rem; font-weight: 700; margin: 8px 0; }
+        .status-open { color: #10b981; }
+        .status-closed { color: #ef4444; }
         .leads-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
-        .lead-card { background: rgba(255,255,255,0.96); border-radius: 28px; overflow: hidden; }
-        body.dark .lead-card { background: rgba(30,41,59,0.95); }
+        .lead-card { background: rgba(255,255,255,0.1); border-radius: 24px; overflow: hidden; }
+        body.light .lead-card { background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
         .lead-header { padding: 18px 20px; color: white; }
-        .lead-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 18px; background: #f8fafc; }
-        body.dark .lead-stats { background: #1e293b; color: #e2e8f0; }
-        .dial-btn { margin: 0 18px 18px 18px; background: linear-gradient(135deg, #1e3a5f, #0f2b44); color: white; text-align: center; padding: 12px; border-radius: 40px; cursor: pointer; border: none; width: calc(100% - 36px); transition: 0.1s; }
-        .dial-btn:hover { transform: scale(0.98); }
+        .lead-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 18px; background: rgba(0,0,0,0.2); }
+        .dial-btn { margin: 0 18px 18px 18px; background: linear-gradient(135deg, #1e3a5f, #0f2b44); color: white; text-align: center; padding: 12px; border-radius: 40px; cursor: pointer; border: none; width: calc(100% - 36px); }
         .footer { text-align: center; margin-top: 32px; font-size: 0.7rem; opacity: 0.5; }
-        @media (max-width: 700px) { body { padding: 16px; } .app-stat-number { font-size: 1.2rem; } .metric-value { font-size: 1.3rem; } .priority-zone-large { font-size: 2rem; } }
-        .modal-textarea { width: 100%; padding: 14px; border-radius: 24px; border: 1px solid rgba(0,0,0,0.2); background: white; font-family: 'Inter', monospace; font-size: 0.9rem; resize: vertical; margin-bottom: 16px; color: #1e293b; }
-        .reminder-group { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
-        .reminder-group input { flex: 1; padding: 12px 14px; border-radius: 40px; border: 1px solid rgba(0,0,0,0.2); background: white; font-size: 0.9rem; color: #1e293b; }
-        .modal-submit { background: linear-gradient(135deg, #f59e0b, #e67e22); width: 100%; padding: 14px; border: none; border-radius: 40px; color: white; font-weight: 700; cursor: pointer; font-size: 1rem; }
-        .priority-details { font-size: 0.7rem; margin-top: 12px; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 16px; }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 2000; display: flex; align-items: center; justify-content: center; visibility: hidden; opacity: 0; transition: 0.2s; }
+        .modal-overlay.active { visibility: visible; opacity: 1; }
+        .modal-content { background: var(--card-bg-dark); border-radius: 32px; max-width: 500px; width: 90%; padding: 24px; border: 1px solid rgba(255,255,255,0.2); }
         .toast { position: fixed; bottom: 20px; right: 20px; background: #10b981; color: white; padding: 12px 24px; border-radius: 40px; z-index: 3000; animation: slideIn 0.3s ease; }
         @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @media (max-width: 768px) { .sidebar { width: 260px; } .main-content { margin-left: 0; } .toggle-sidebar { left: 20px; } .toggle-sidebar.collapsed { left: 20px; } }
+        .break-item { display: flex; align-items: center; gap: 12px; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 20px; margin-bottom: 8px; }
+        .active-break { border-left: 3px solid #f59e0b; }
     </style>
 </head>
-<body class="dark">
-<div class="container">
-    <div class="header">
-        <h1>⚡ ShiftPro · Enterprise Command Center</h1>
-        <div class="status-group">
-            <div class="shift-badge" id="shiftStatus">🟢 ACTIVE</div>
-            <div class="connection-badge" id="appointmentTrackerBtn">📅 Tracker</div>
-            <div class="connection-badge" id="exportDataBtn">💾 Export</div>
-            <button class="mode-toggle" id="themeToggle">☀️ Light Mode</button>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-chart-line" style="font-size: 1.5rem; color: #8b5cf6;"></i>
+            <h2>ShiftPro</h2>
+        </div>
+        <div class="sidebar-menu">
+            <div class="menu-item active" data-page="dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</div>
+            <div class="menu-item" data-page="vocabulary"><i class="fas fa-book"></i> Vocabulary Builder</div>
+            <div class="menu-item" data-page="analytics"><i class="fas fa-chart-bar"></i> Analytics</div>
+            <div class="menu-item" data-page="appointments"><i class="fas fa-calendar-alt"></i> Appointments</div>
+            <div class="menu-item" data-page="leads"><i class="fas fa-users"></i> Leads</div>
+            <div class="menu-item" data-page="notes"><i class="fas fa-sticky-note"></i> Sticky Notes</div>
         </div>
     </div>
-    <div class="stats-bar">
-        <div class="stat-pill">📍 Base: PHT (UTC+8)</div>
-        <div class="stat-pill" id="lastSyncTime">🔄 Last sync: --</div>
-        <div class="stat-pill" id="globalDate"></div>
-        <div class="stat-pill" id="totalLeadsMetric">📊 Total Leads: 14.5k</div>
-        <div class="stat-pill" id="backupStatus">💾 Auto-saved</div>
-    </div>
-
-    <div class="glass-card" style="margin-bottom: 28px;">
-        <div class="card-header"><span class="card-title">📊 CALL ANALYTICS DASHBOARD</span><span style="font-size:0.7rem;">Real-time metrics</span></div>
-        <div class="analytics-grid">
-            <div class="metric-card"><div class="metric-value" id="totalCalls">0</div><div class="metric-label">Total Calls</div></div>
-            <div class="metric-card"><div class="metric-value" id="connectRate">0%</div><div class="metric-label">Connection Rate</div></div>
-            <div class="metric-card"><div class="metric-value" id="avgTalkTime">0m</div><div class="metric-label">Avg Talk Time</div></div>
-            <div class="metric-card"><div class="metric-value" id="successRate">0%</div><div class="metric-label">Success Rate</div></div>
+    
+    <button class="toggle-sidebar" id="toggleSidebar"><i class="fas fa-bars"></i></button>
+    
+    <div class="main-content" id="mainContent">
+        <div class="header">
+            <h1>⚡ ShiftPro · Enterprise Command Center</h1>
+            <div class="status-group">
+                <div class="badge badge-success" id="shiftStatus">🟢 ACTIVE</div>
+                <div class="badge badge-info" id="appointmentTrackerBtn">📅 Tracker</div>
+                <div class="badge badge-info" id="exportDataBtn">💾 Export</div>
+                <button class="mode-toggle" id="themeToggle">🌓 Theme</button>
+            </div>
         </div>
-        <div class="action-buttons">
-            <button class="action-btn" id="resetAnalyticsBtn">🔄 Reset</button>
-            <button class="action-btn" id="exportAnalyticsBtn">📋 Export</button>
-            <button class="action-btn" id="soundToggleBtn">🔊 Sound: ON</button>
-        </div>
-    </div>
-
-    <div class="dashboard-grid">
-        <div class="glass-card">
-            <div class="card-header"><span class="card-title">🎯 REAL-TIME CALL PRIORITY</span><span id="priorityConfidence">Confidence: --</span></div>
-            <div class="priority-zone-large" id="priorityZone">—</div>
-            <div id="priorityReason" style="font-size:0.85rem; opacity:0.8;">Analyzing timezones...</div>
-            <div class="confidence-meter"><div class="confidence-fill" id="confidenceFill"></div></div>
-            <div id="nextBestWindow" style="margin-top: 12px; font-size:0.75rem; background:rgba(255,255,255,0.05); padding:10px; border-radius:20px;"></div>
-            <div class="priority-details" id="priorityDetails"></div>
-        </div>
-        <div class="glass-card">
-            <div class="card-header"><span class="card-title">☕ BREAK SCHEDULE (PHT)</span><span id="nextBreakCountdown" style="font-size:0.7rem;">--</span></div>
-            <div class="break-list" id="breakList"></div>
-        </div>
-        <div class="glass-card">
-            <div class="card-header"><span class="card-title">📌 SMART STICKY NOTES</span><span id="notesCountBadge" style="background:#00000030; padding:3px 10px; border-radius:20px;">0</span></div>
-            <div id="notesListContainer" class="notes-container"><div class="empty-notes">✨ No notes yet.</div></div>
-            <button id="openModalBtn" class="add-note-inline">➕ Add New Sticky Note</button>
-        </div>
-    </div>
-
-    <div class="glass-card" style="margin-bottom: 28px;">
-        <div class="card-header"><span class="card-title">📊 APPOINTMENT TRACKER</span><span style="font-size:0.7rem;">🎯 Track progress</span></div>
-        <div class="appointment-stats">
-            <div class="app-stat-card" id="dailyStat"><div class="app-stat-number" id="todayCount">0</div><div class="app-stat-label">Today</div><div class="app-stat-goal" id="dailyGoalDisplay">Goal: 3</div></div>
-            <div class="app-stat-card" id="weeklyStat"><div class="app-stat-number" id="weekCount">0</div><div class="app-stat-label">This Week</div><div class="app-stat-goal" id="weeklyGoalDisplay">Goal: 15</div></div>
-            <div class="app-stat-card" id="monthlyStat"><div class="app-stat-number" id="monthCount">0</div><div class="app-stat-label">This Month</div><div class="app-stat-goal" id="monthlyGoalDisplay">Goal: 60</div></div>
-        </div>
-        <button class="calendar-icon-btn" id="openCalendarBtn">📅 Open Calendar & Edit Appointments</button>
         
-        <!-- VOCABULARY BUILDER SECTION - NEW FEATURE -->
-        <div class="vocab-container">
-            <div class="vocab-header">
-                <span class="card-title">📖 VOCABULARY BUILDER</span>
-                <div class="vocab-controls">
-                    <input type="number" id="vocabWordCount" class="vocab-count-input" min="1" max="20" value="5">
-                    <button id="generateWordsBtn" class="vocab-generate-btn">🎲 Generate Random Words</button>
+        <!-- DASHBOARD PAGE -->
+        <div id="dashboardPage" class="page active-page">
+            <div class="grid-2col">
+                <div class="section-card">
+                    <div class="section-header"><span class="section-title">🎯 REAL-TIME CALL PRIORITY</span><span id="priorityConfidence">Confidence: --</span></div>
+                    <div class="priority-zone" id="priorityZone">—</div>
+                    <div id="priorityReason" style="font-size:0.85rem;">Analyzing timezones based on PHT shift (9PM-6AM)...</div>
+                    <div class="confidence-meter"><div class="confidence-fill" id="confidenceFill"></div></div>
+                    <div id="nextBestWindow" style="margin-top: 12px; font-size:0.75rem; background:rgba(255,255,255,0.05); padding:10px; border-radius:20px;"></div>
+                </div>
+                <div class="section-card">
+                    <div class="section-header"><span class="section-title">☕ BREAK SCHEDULE (PHT)</span><span id="nextBreakCountdown">--</span></div>
+                    <div id="breakList"></div>
                 </div>
             </div>
-            <div id="vocabWordsList" class="vocab-words-list">
-                <div class="vocab-empty">Click the button above to generate random vocabulary words!</div>
+            <div class="clocks-grid" id="clocksContainer"></div>
+            <div class="section-card">
+                <div class="section-header"><span class="section-title">📊 QUICK STATS</span></div>
+                <div class="analytics-grid">
+                    <div class="metric-card"><div class="metric-value" id="quickTotalCalls">0</div><div class="metric-label">Total Calls</div></div>
+                    <div class="metric-card"><div class="metric-value" id="quickSuccessRate">0%</div><div class="metric-label">Success Rate</div></div>
+                    <div class="metric-card"><div class="metric-value" id="quickTodayAppts">0</div><div class="metric-label">Today's Appointments</div></div>
+                </div>
             </div>
-            <div style="font-size:0.65rem; opacity:0.6; margin-top:8px;">💡 Click any word to see its meaning • Improves your vocabulary daily</div>
         </div>
+        
+        <!-- VOCABULARY PAGE -->
+        <div id="vocabularyPage" class="page">
+            <div class="section-card">
+                <div class="section-header"><span class="section-title">📖 VOCABULARY BUILDER PRO</span><span id="savedCountBadge2" style="background:#8b5cf6; padding:4px 12px; border-radius:20px;">0 saved</span></div>
+                <div class="vocab-container">
+                    <div class="vocab-controls">
+                        <input type="number" id="vocabWordCount" class="vocab-count-input" min="1" max="15" value="5">
+                        <button id="generateWordsBtn" class="btn-primary"><i class="fas fa-dice"></i> Generate Words</button>
+                        <button id="savedWordsBtn" class="btn-primary btn-success"><i class="fas fa-star"></i> Saved Words</button>
+                    </div>
+                    <div id="vocabWordsList" class="vocab-words-grid">
+                        <div style="padding:20px; text-align:center; opacity:0.6;">Click "Generate Words" to discover new vocabulary! ⭐ Save your favorites</div>
+                    </div>
+                    <div style="font-size:0.7rem; margin-top:12px; opacity:0.6;">💡 Click any word to see meaning • Click ⭐ to save • Click a word again to close meaning</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ANALYTICS PAGE -->
+        <div id="analyticsPage" class="page">
+            <div class="section-card">
+                <div class="section-header"><span class="section-title">📊 CALL ANALYTICS DASHBOARD</span><span style="font-size:0.7rem;">Synced with Dialer</span></div>
+                <div class="analytics-grid">
+                    <div class="metric-card"><div class="metric-value" id="totalCalls">0</div><div class="metric-label">Total Calls</div></div>
+                    <div class="metric-card"><div class="metric-value" id="connectRate">0%</div><div class="metric-label">Connection Rate</div></div>
+                    <div class="metric-card"><div class="metric-value" id="avgTalkTime">0m</div><div class="metric-label">Avg Talk Time</div></div>
+                    <div class="metric-card"><div class="metric-value" id="successRate">0%</div><div class="metric-label">Appointment Success</div></div>
+                </div>
+                <div style="display:flex; gap:12px; margin-top:16px; flex-wrap:wrap;">
+                    <button id="resetAnalyticsBtn" class="btn-outline"><i class="fas fa-sync"></i> Reset Analytics</button>
+                    <button id="exportAnalyticsBtn" class="btn-outline"><i class="fas fa-download"></i> Export Report</button>
+                    <button id="soundToggleBtn" class="btn-outline"><i class="fas fa-volume-up"></i> Sound: ON</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- APPOINTMENTS PAGE -->
+        <div id="appointmentsPage" class="page">
+            <div class="section-card">
+                <div class="section-header"><span class="section-title">📊 APPOINTMENT TRACKER</span></div>
+                <div class="appointment-stats">
+                    <div class="app-stat-card" id="dailyStat"><div class="app-stat-number" id="todayCount">0</div><div class="app-stat-label">Today</div><div class="app-stat-goal" id="dailyGoalDisplay">Goal: 3</div></div>
+                    <div class="app-stat-card" id="weeklyStat"><div class="app-stat-number" id="weekCount">0</div><div class="app-stat-label">This Week</div><div class="app-stat-goal" id="weeklyGoalDisplay">Goal: 15</div></div>
+                    <div class="app-stat-card" id="monthlyStat"><div class="app-stat-number" id="monthCount">0</div><div class="app-stat-label">This Month</div><div class="app-stat-goal" id="monthlyGoalDisplay">Goal: 60</div></div>
+                </div>
+                <button id="openCalendarBtn" class="btn-primary" style="width:100%;"><i class="fas fa-calendar-alt"></i> Open Calendar & Edit Appointments</button>
+            </div>
+        </div>
+        
+        <!-- LEADS PAGE -->
+        <div id="leadsPage" class="page">
+            <div class="section-card">
+                <div class="section-header"><span class="section-title">📞 LEAD CAMPAIGNS</span></div>
+                <div class="leads-grid" id="leadsContainer"></div>
+            </div>
+        </div>
+        
+        <!-- NOTES PAGE -->
+        <div id="notesPage" class="page">
+            <div class="section-card">
+                <div class="section-header"><span class="section-title">📌 SMART STICKY NOTES</span><span id="notesCountBadge" style="background:#00000030; padding:3px 10px; border-radius:20px;">0</span></div>
+                <div id="notesListContainer" style="max-height:400px; overflow-y:auto; margin-bottom:16px;"></div>
+                <button id="openModalBtn" class="btn-primary" style="width:100%;"><i class="fas fa-plus"></i> Add New Sticky Note</button>
+            </div>
+        </div>
+        
+        <div class="footer">🔒 Enterprise Suite · Vocabulary Builder Pro · Priority Engine Based on PHT Shift (9PM-6AM)</div>
     </div>
-
-    <div class="clocks-scroll" id="clocksContainer"></div>
-    <div class="leads-grid" id="leadsContainer"></div>
-    <div class="footer">🔒 Complete Suite · Vocabulary Builder · PREP MODE · Centralized Data</div>
-</div>
-
-<!-- Modals (unchanged) -->
-<div id="noteModal" class="modal-overlay"><div class="modal-content"><div class="modal-header"><h3>📝 Sticky Note</h3><button class="close-modal" id="closeNoteModal">&times;</button></div><textarea id="modalNoteText" class="modal-textarea" rows="4" placeholder="Write your note..."></textarea><div class="reminder-group"><input type="date" id="modalReminderDate"><input type="time" id="modalReminderTime"></div><button id="modalSubmitBtn" class="modal-submit">🔔 Save Note</button><div id="editingNoteId" style="display:none;"></div></div></div>
-
-<div id="calendarModal" class="modal-overlay"><div class="modal-content" style="max-width: 600px;"><div class="modal-header"><h3>📅 Appointment Calendar</h3><button class="close-modal" id="closeCalendarModal">&times;</button></div><div id="calendarMonthYear" style="text-align:center; font-weight:700; margin-bottom:10px;"></div><div class="calendar-grid" id="calendarGrid"></div><div class="appointment-input-group"><input type="number" id="selectedAppointmentCount" min="0" step="1" placeholder="Appointments"><button id="saveAppointmentBtn" class="save-appointment-btn">Save</button></div><div class="goal-settings"><h4>⚙️ Set Goals</h4><div class="goal-row"><label>Daily:</label><input type="number" id="goalDaily" min="1"></div><div class="goal-row"><label>Weekly:</label><input type="number" id="goalWeekly" min="1"></div><div class="goal-row"><label>Monthly:</label><input type="number" id="goalMonthly" min="1"></div><button id="updateGoalsBtn" class="update-goals-btn">Update Goals</button></div></div></div>
-
-<script>
-    // ======================== VOCABULARY BUILDER (NEW FEATURE) ========================
-    const vocabularyDatabase = [
-        { word: "Ephemeral", meaning: "Lasting for a very short time; transient" },
-        { word: "Loquacious", meaning: "Tending to talk a great deal; talkative" },
-        { word: "Resilient", meaning: "Able to withstand or recover quickly from difficult conditions" },
-        { word: "Ubiquitous", meaning: "Present, appearing, or found everywhere" },
-        { word: "Meticulous", meaning: "Showing great attention to detail; very careful and precise" },
-        { word: "Benevolent", meaning: "Well-meaning and kindly; charitable" },
-        { word: "Cogent", meaning: "Clear, logical, and convincing; compelling" },
-        { word: "Diligent", meaning: "Having or showing care and conscientiousness in one's work" },
-        { word: "Eloquent", meaning: "Fluent or persuasive in speaking or writing" },
-        { word: "Frugal", meaning: "Sparing or economical with regard to money or food" },
-        { word: "Gregarious", meaning: "Fond of company; sociable; tending to form a group" },
-        { word: "Humble", meaning: "Having or showing a modest or low estimate of one's importance" },
-        { word: "Intrepid", meaning: "Fearless; adventurous; bold" },
-        { word: "Jubilant", meaning: "Feeling or expressing great happiness and triumph" },
-        { word: "Keen", meaning: "Eager or enthusiastic; highly developed" },
-        { word: "Luminous", meaning: "Full of or shedding light; bright or shining" },
-        { word: "Mundane", meaning: "Lacking interest or excitement; dull; ordinary" },
-        { word: "Nostalgic", meaning: "Feeling sentimental about the past" },
-        { word: "Optimistic", meaning: "Hopeful and confident about the future" },
-        { word: "Pragmatic", meaning: "Dealing with things sensibly and realistically" },
-        { word: "Quaint", meaning: "Attractively unusual or old-fashioned" },
-        { word: "Resolute", meaning: "Admirably purposeful, determined, and unwavering" },
-        { word: "Serene", meaning: "Calm, peaceful, and untroubled" },
-        { word: "Tenacious", meaning: "Tending to keep a firm hold of something; persistent" },
-        { word: "Uplift", meaning: "To raise the spirits of; to inspire" },
-        { word: "Vibrant", meaning: "Full of energy and life; bright and striking" },
-        { word: "Whimsical", meaning: "Playfully quaint or fanciful, especially in an appealing way" },
-        { word: "Xenial", meaning: "Friendly to guests; hospitable" },
-        { word: "Yearning", meaning: "A feeling of intense longing for something" },
-        { word: "Zealous", meaning: "Having great energy or enthusiasm in pursuit of a cause" },
-        { word: "Amicable", meaning: "Characterized by friendliness and absence of discord" },
-        { word: "Brevity", meaning: "Concise and exact use of words; shortness of time" },
-        { word: "Candor", meaning: "The quality of being open and honest; frankness" }
-    ];
-
-    function getRandomWords(count) {
-        const shuffled = [...vocabularyDatabase];
-        for (let i = shuffled.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    
+    <!-- Modals -->
+    <div id="noteModal" class="modal-overlay"><div class="modal-content"><div class="section-header"><h3>📝 Sticky Note</h3><button class="close-modal" id="closeNoteModal" style="background:none; border:none; font-size:24px; cursor:pointer;">&times;</button></div><textarea id="modalNoteText" rows="4" style="width:100%; padding:12px; border-radius:20px; margin:16px 0; background:white; color:#1e293b;"></textarea><div style="display:flex; gap:12px;"><input type="date" id="modalReminderDate" style="flex:1; padding:10px; border-radius:40px;"><input type="time" id="modalReminderTime" style="flex:1; padding:10px; border-radius:40px;"></div><button id="modalSubmitBtn" class="btn-primary" style="width:100%; margin-top:16px;">Save Note</button><div id="editingNoteId" style="display:none;"></div></div></div>
+    
+    <div id="savedWordsModal" class="modal-overlay"><div class="modal-content"><div class="section-header"><h3>⭐ Saved Vocabulary</h3><button class="close-modal" id="closeSavedModal" style="background:none; border:none; font-size:24px; cursor:pointer;">&times;</button></div><div id="savedWordsListContainer" style="max-height:400px; overflow-y:auto;"></div><div style="display:flex; gap:12px; margin-top:20px;"><button id="clearAllSavedBtn" class="btn-outline" style="background:#ef444420; color:#ef4444;">Clear All</button><button id="closeSavedModalBtn" class="btn-primary">Close</button></div></div></div>
+    
+    <div id="calendarModal" class="modal-overlay"><div class="modal-content"><div class="section-header"><h3>📅 Appointment Calendar</h3><button class="close-modal" id="closeCalendarModal" style="background:none; border:none; font-size:24px; cursor:pointer;">&times;</button></div><div id="calendarMonthYear" style="text-align:center;"></div><div id="calendarGrid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin:20px 0;"></div><div style="display:flex; gap:12px;"><input type="number" id="selectedAppointmentCount" placeholder="Appointments" style="flex:1; padding:12px; border-radius:40px;"><button id="saveAppointmentBtn" class="btn-primary">Save</button></div><div class="goal-settings" style="margin-top:20px;"><h4>Set Goals</h4><div style="display:flex; gap:12px; margin:12px 0;"><label>Daily:</label><input type="number" id="goalDaily" style="flex:1;"><label>Weekly:</label><input type="number" id="goalWeekly" style="flex:1;"><label>Monthly:</label><input type="number" id="goalMonthly" style="flex:1;"></div><button id="updateGoalsBtn" class="btn-primary" style="width:100%;">Update Goals</button></div></div></div>
+    
+    <script>
+        // ======================== PAGE NAVIGATION ========================
+        function navigateToPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active-page'));
+            document.getElementById(pageId + 'Page').classList.add('active-page');
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            document.querySelector(`.menu-item[data-page="${pageId}"]`).classList.add('active');
         }
-        return shuffled.slice(0, Math.min(count, shuffled.length));
-    }
-
-    function renderVocabularyWords(words) {
-        const container = document.getElementById('vocabWordsList');
-        if (!words || words.length === 0) {
-            container.innerHTML = '<div class="vocab-empty">Click the button above to generate random vocabulary words!</div>';
-            return;
-        }
-        let html = '';
-        words.forEach(item => {
-            html += `<div class="vocab-word-card" data-meaning="${escapeHtml(item.meaning)}">
-                        <div>${escapeHtml(item.word)}</div>
-                        <div class="meaning" style="display:none;">${escapeHtml(item.meaning)}</div>
-                     </div>`;
-        });
-        container.innerHTML = html;
-        // Add click handlers to show meaning
-        document.querySelectorAll('.vocab-word-card').forEach(card => {
-            card.addEventListener('click', function() {
-                const meaningDiv = this.querySelector('.meaning');
-                const isVisible = meaningDiv.style.display === 'block';
-                if (isVisible) {
-                    meaningDiv.style.display = 'none';
-                } else {
-                    meaningDiv.style.display = 'block';
-                    showToast(`📖 ${this.children[0].innerText}: ${meaningDiv.innerText}`, true);
-                }
+        
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const page = item.getAttribute('data-page');
+                navigateToPage(page);
             });
         });
-    }
-
-    function generateVocabulary() {
-        const countInput = document.getElementById('vocabWordCount');
-        let count = parseInt(countInput.value) || 5;
-        count = Math.min(Math.max(count, 1), 20);
-        countInput.value = count;
-        const randomWords = getRandomWords(count);
-        renderVocabularyWords(randomWords);
-        showToast(`🎲 Generated ${randomWords.length} new vocabulary words! Click any word to see meaning.`, true);
-    }
-
-    // Helper function for escaping
-    function escapeHtml(str) { return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;'); }
-
-    // ======================== EXISTING CODE (preserved) ========================
-    const timezones = [
-        { name: "PHT", tz: "Asia/Manila", abbr: "PHT", region: "base", businessStart: 9, businessEnd: 18 },
-        { name: "ET", tz: "America/New_York", abbr: "ET", region: "us", businessStart: 9, businessEnd: 17 },
-        { name: "CT", tz: "America/Chicago", abbr: "CT", region: "us", businessStart: 9, businessEnd: 17 },
-        { name: "MT", tz: "America/Denver", abbr: "MT", region: "us", businessStart: 9, businessEnd: 17 },
-        { name: "PT", tz: "America/Los_Angeles", abbr: "PT", region: "us", businessStart: 9, businessEnd: 17 }
-    ];
-
-    const breaks = [
-        { name: "Break 1", startHour: 23, startMin: 0, endHour: 23, endMin: 15, display: "11:00 PM – 11:15 PM", emoji: "☕" },
-        { name: "Lunch", startHour: 1, startMin: 0, endHour: 2, endMin: 0, display: "1:00 AM – 2:00 AM", emoji: "🍱" },
-        { name: "Break 2", startHour: 4, startMin: 0, endHour: 4, endMin: 15, display: "4:00 AM – 4:15 AM", emoji: "☕" }
-    ];
-
-    const leadData = { 
-        "CT": { leads: 3608, new: 2466, open: 1140, meetingSet: 2, color: "#f39c12", region: "Texas" }, 
-        "ET": { leads: 7465, new: 5425, open: 2040, meetingSet: 0, color: "#e74c3c", region: "Eastern" }, 
-        "MT": { leads: 750, new: 529, open: 221, meetingSet: 0, color: "#2ecc71", region: "Mountain" }, 
-        "PT": { leads: 2682, new: 1994, open: 688, meetingSet: 0, color: "#3498db", region: "Pacific" } 
-    };
-
-    let analytics = { totalCalls: 0, connectedCalls: 0, totalTalkTime: 0, appointmentsSet: 0 };
-    let soundEnabled = true;
-
-    function showToast(msg, isSuccess = true) {
-        const toast = document.createElement('div');
-        toast.className = 'toast';
-        toast.style.background = isSuccess ? '#10b981' : '#ef4444';
-        toast.textContent = msg;
-        document.body.appendChild(toast);
-        setTimeout(() => toast.remove(), 3000);
-    }
-
-    function playSound() { if (soundEnabled) { try { new Audio('data:audio/wav;base64,U3RlYWx0aA==').play().catch(()=>{}); } catch(e) {} } }
-
-    function updateAnalytics() {
-        document.getElementById('totalCalls').innerText = analytics.totalCalls;
-        const connectRate = analytics.totalCalls > 0 ? Math.round((analytics.connectedCalls / analytics.totalCalls) * 100) : 0;
-        document.getElementById('connectRate').innerText = `${connectRate}%`;
-        const avgTalk = analytics.connectedCalls > 0 ? Math.round(analytics.totalTalkTime / analytics.connectedCalls) : 0;
-        document.getElementById('avgTalkTime').innerText = `${avgTalk}m`;
-        const success = analytics.connectedCalls > 0 ? Math.round((analytics.appointmentsSet / analytics.connectedCalls) * 100) : 0;
-        document.getElementById('successRate').innerText = `${success}%`;
-        localStorage.setItem('shiftpro_analytics', JSON.stringify(analytics));
-    }
-
-    function recordCall(connected, talkTime = 3) { analytics.totalCalls++; if (connected) { analytics.connectedCalls++; analytics.totalTalkTime += talkTime; } updateAnalytics(); showToast(connected ? `📞 Call +${talkTime}min` : `📞 No answer`, connected); playSound(); }
-    function recordAppointment() { analytics.appointmentsSet++; updateAnalytics(); showToast(`✅ Appointment set!`, true); playSound(); }
-
-    function getCurrentInZone(tz) { return new Date(new Date().toLocaleString("en-US", { timeZone: tz })); }
-    function getHourInZone(tz) { return getCurrentInZone(tz).getHours(); }
-    function getPHTMinutes() { let d = getCurrentInZone("Asia/Manila"); return d.getHours() * 60 + d.getMinutes(); }
-    function isShiftActive() { let h = getHourInZone("Asia/Manila"); return h >= 9 && h < 18; }
-    function getActiveBreak() { let now = getPHTMinutes(); for (let b of breaks) { let s = b.startHour * 60 + b.startMin, e = b.endHour * 60 + b.endMin; if (now >= s && now < e) return b; } return null; }
-    function getNextBreak() { let now = getPHTMinutes(), minDiff = Infinity, next = null; for (let b of breaks) { let s = b.startHour * 60 + b.startMin, diff = s - now; if (diff > 0 && diff < minDiff) { minDiff = diff; next = b; } } return next ? { break: next, minutes: minDiff } : null; }
-
-    function getPriorityZone() {
-        const usZones = timezones.filter(t => t.region === "us");
-        const activeZones = [];
-        for (let zone of usZones) {
-            const currentHour = getHourInZone(zone.tz);
-            if (currentHour >= zone.businessStart && currentHour < zone.businessEnd) {
-                activeZones.push({ zone: zone.name, hour: currentHour, tz: zone.tz, closeAt: zone.businessEnd });
-            }
+        
+        // ======================== VOCABULARY SYSTEM ========================
+        const vocabularyDB = [
+            { word: "Ephemeral", meaning: "Lasting for a very short time; transient" }, { word: "Loquacious", meaning: "Tending to talk a great deal; talkative" }, { word: "Resilient", meaning: "Able to withstand or recover quickly" }, { word: "Ubiquitous", meaning: "Present everywhere" }, { word: "Meticulous", meaning: "Showing great attention to detail" }, { word: "Benevolent", meaning: "Well-meaning and kindly" }, { word: "Cogent", meaning: "Clear, logical, and convincing" }, { word: "Diligent", meaning: "Careful and persistent work" }, { word: "Eloquent", meaning: "Fluent and persuasive in speaking" }, { word: "Frugal", meaning: "Sparing or economical" }, { word: "Gregarious", meaning: "Fond of company; sociable" }, { word: "Humble", meaning: "Modest; low estimate of importance" }, { word: "Intrepid", meaning: "Fearless; adventurous" }, { word: "Jubilant", meaning: "Feeling great happiness" }, { word: "Keen", meaning: "Eager or enthusiastic" }, { word: "Luminous", meaning: "Full of light; bright" }, { word: "Mundane", meaning: "Lacking interest; dull" }, { word: "Nostalgic", meaning: "Sentimental about the past" }, { word: "Optimistic", meaning: "Hopeful about the future" }, { word: "Pragmatic", meaning: "Sensible and realistic" }, { word: "Quaint", meaning: "Attractively old-fashioned" }, { word: "Resolute", meaning: "Determined and purposeful" }, { word: "Serene", meaning: "Calm and peaceful" }, { word: "Tenacious", meaning: "Persistent; holding firm" }, { word: "Uplift", meaning: "Raise spirits; inspire" }, { word: "Vibrant", meaning: "Full of energy" }, { word: "Whimsical", meaning: "Playfully quaint" }, { word: "Xenial", meaning: "Friendly to guests" }, { word: "Yearning", meaning: "Intense longing" }, { word: "Zealous", meaning: "Great energy for a cause" }
+        ];
+        
+        let savedWords = [];
+        let currentWords = [];
+        let activeMeaningWord = null;
+        
+        function loadSavedWords() { let s = localStorage.getItem('shiftpro_saved_vocab'); if(s) savedWords = JSON.parse(s); updateSavedBadges(); }
+        function saveWords() { localStorage.setItem('shiftpro_saved_vocab', JSON.stringify(savedWords)); updateSavedBadges(); }
+        function updateSavedBadges() { document.getElementById('savedCountBadge2').innerText = savedWords.length; }
+        function isWordSaved(word) { return savedWords.some(w => w.word === word); }
+        function addSavedWord(word, meaning) { if(!isWordSaved(word)) { savedWords.unshift({word, meaning, savedAt: new Date().toISOString()}); saveWords(); showToast(`⭐ "${word}" saved!`, true); renderCurrentWords(); } else { showToast(`"${word}" already saved`, false); } }
+        function removeSavedWord(word) { savedWords = savedWords.filter(w => w.word !== word); saveWords(); renderCurrentWords(); renderSavedModal(); showToast(`Removed "${word}"`, true); }
+        
+        function getRandomWords(count) { let shuffled = [...vocabularyDB]; for(let i=shuffled.length-1;i>0;i--){ let j=Math.floor(Math.random()*(i+1)); [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]; } return shuffled.slice(0, Math.min(count, shuffled.length)); }
+        
+        function renderCurrentWords() {
+            let container = document.getElementById('vocabWordsList');
+            if(!currentWords.length) { container.innerHTML = '<div style="padding:20px; text-align:center; opacity:0.6;">Click "Generate Words" to discover new vocabulary! ⭐ Save your favorites</div>'; return; }
+            let html = '';
+            currentWords.forEach(item => {
+                let isSaved = isWordSaved(item.word);
+                html += `<div class="vocab-word-item" data-word="${escapeHtml(item.word)}" data-meaning="${escapeHtml(item.meaning)}">
+                            <span style="cursor:pointer;" class="word-click">${escapeHtml(item.word)}</span>
+                            <button class="star-btn" data-word="${escapeHtml(item.word)}" data-meaning="${escapeHtml(item.meaning)}">${isSaved ? '★' : '☆'}</button>
+                            <div class="word-meaning-popup" style="display:none;">${escapeHtml(item.meaning)}</div>
+                         </div>`;
+            });
+            container.innerHTML = html;
+            document.querySelectorAll('.vocab-word-item .word-click').forEach(el => {
+                el.addEventListener('click', (e) => { e.stopPropagation(); let parent = el.closest('.vocab-word-item'); let popup = parent.querySelector('.word-meaning-popup'); if(activeMeaningWord && activeMeaningWord !== parent) { activeMeaningWord.querySelector('.word-meaning-popup').style.display = 'none'; } if(popup.style.display === 'block') { popup.style.display = 'none'; activeMeaningWord = null; } else { popup.style.display = 'block'; activeMeaningWord = parent; } });
+            });
+            document.querySelectorAll('.star-btn').forEach(btn => { btn.addEventListener('click', (e) => { e.stopPropagation(); let word = btn.getAttribute('data-word'); let meaning = btn.getAttribute('data-meaning'); if(btn.innerText === '★') removeSavedWord(word); else addSavedWord(word, meaning); }); });
         }
-        if (activeZones.length === 0) {
-            let nextOpen = null;
-            let minMinutesToOpen = Infinity;
+        
+        function generateVocabulary() { let count = Math.min(Math.max(parseInt(document.getElementById('vocabWordCount').value)||5,1),15); currentWords = getRandomWords(count); renderCurrentWords(); showToast(`Generated ${currentWords.length} new words!`, true); }
+        
+        function renderSavedModal() {
+            let container = document.getElementById('savedWordsListContainer');
+            if(!savedWords.length) { container.innerHTML = '<div style="padding:20px; text-align:center;">No saved words yet. Click ⭐ on any word to save!</div>'; return; }
+            let html = ''; savedWords.forEach(w => { html += `<div style="background:rgba(0,0,0,0.2); border-radius:20px; padding:12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;"><div><strong>${escapeHtml(w.word)}</strong><div style="font-size:0.75rem;">${escapeHtml(w.meaning)}</div></div><button class="remove-saved" data-word="${escapeHtml(w.word)}" style="background:#ef4444; border:none; border-radius:20px; padding:6px 12px; color:white; cursor:pointer;">Remove</button></div>`; });
+            container.innerHTML = html;
+            document.querySelectorAll('.remove-saved').forEach(btn => { btn.addEventListener('click', () => removeSavedWord(btn.getAttribute('data-word'))); });
+        }
+        
+        function escapeHtml(str) { return str.replace(/[&<>]/g, m => m==='&'?'&amp;':m==='<'?'&lt;':'&gt;'); }
+        function showToast(msg, success=true) { let t=document.createElement('div'); t.className='toast'; t.style.background=success?'#10b981':'#ef4444'; t.innerText=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3000); }
+        
+        // ======================== CORE SYSTEMS ========================
+        const timezones = [
+            { name: "PHT", tz: "Asia/Manila", abbr: "PHT", region: "base", businessStart: 9, businessEnd: 18 },
+            { name: "ET", tz: "America/New_York", abbr: "ET", region: "us", businessStart: 9, businessEnd: 17 },
+            { name: "CT", tz: "America/Chicago", abbr: "CT", region: "us", businessStart: 9, businessEnd: 17 },
+            { name: "MT", tz: "America/Denver", abbr: "MT", region: "us", businessStart: 9, businessEnd: 17 },
+            { name: "PT", tz: "America/Los_Angeles", abbr: "PT", region: "us", businessStart: 9, businessEnd: 17 }
+        ];
+
+        const breaks = [
+            { name: "Break 1", startHour: 23, startMin: 0, endHour: 23, endMin: 15, display: "11:00 PM – 11:15 PM", emoji: "☕" },
+            { name: "Lunch", startHour: 1, startMin: 0, endHour: 2, endMin: 0, display: "1:00 AM – 2:00 AM", emoji: "🍱" },
+            { name: "Break 2", startHour: 4, startMin: 0, endHour: 4, endMin: 15, display: "4:00 AM – 4:15 AM", emoji: "☕" }
+        ];
+
+        const leadData = {
+            "CT": { leads: 3608, new: 2466, open: 1140, meetingSet: 2, color: "#f39c12", region: "Texas" },
+            "ET": { leads: 7465, new: 5425, open: 2040, meetingSet: 0, color: "#e74c3c", region: "Eastern" },
+            "MT": { leads: 750, new: 529, open: 221, meetingSet: 0, color: "#2ecc71", region: "Mountain" },
+            "PT": { leads: 2682, new: 1994, open: 688, meetingSet: 0, color: "#3498db", region: "Pacific" }
+        };
+        
+        let analytics = {totalCalls:0,connectedCalls:0,totalTalkTime:0,appointmentsSet:0};
+        let soundEnabled=true;
+        
+        function updateAnalytics() { 
+            document.getElementById('totalCalls').innerText=analytics.totalCalls; 
+            document.getElementById('quickTotalCalls').innerText=analytics.totalCalls;
+            let cr=analytics.totalCalls>0?Math.round((analytics.connectedCalls/analytics.totalCalls)*100):0; 
+            document.getElementById('connectRate').innerText=`${cr}%`; 
+            let avg=analytics.connectedCalls>0?Math.round(analytics.totalTalkTime/analytics.connectedCalls):0; 
+            document.getElementById('avgTalkTime').innerText=`${avg}m`; 
+            let sr=analytics.connectedCalls>0?Math.round((analytics.appointmentsSet/analytics.connectedCalls)*100):0; 
+            document.getElementById('successRate').innerText=`${sr}%`;
+            document.getElementById('quickSuccessRate').innerText=`${sr}%`;
+            localStorage.setItem('shiftpro_analytics',JSON.stringify(analytics)); 
+        }
+        
+        function recordCall(connected,talkTime=3){analytics.totalCalls++;if(connected){analytics.connectedCalls++;analytics.totalTalkTime+=talkTime;}updateAnalytics();showToast(connected?`📞 Call +${talkTime}min`:`📞 No answer`,connected);if(soundEnabled)new Audio('data:audio/wav;base64,U3RlYWx0aA==').play().catch(()=>{});}
+        function recordAppointment(){analytics.appointmentsSet++;updateAnalytics();showToast(`✅ Appointment set!`,true);if(soundEnabled)new Audio('data:audio/wav;base64,U3RlYWx0aA==').play().catch(()=>{});}
+        
+        function getCurrentInZone(tz){return new Date(new Date().toLocaleString("en-US",{timeZone:tz}));}
+        function getHourInZone(tz){return getCurrentInZone(tz).getHours();}
+        function getMinuteInZone(tz){return getCurrentInZone(tz).getMinutes();}
+        function getPHTMinutes(){let d=getCurrentInZone("Asia/Manila");return d.getHours()*60+d.getMinutes();}
+        function isShiftActive(){let h=getHourInZone("Asia/Manila");return h>=21 || h<6;}
+        
+        function getActiveBreak(){let now=getPHTMinutes();for(let b of breaks){let s=b.startHour*60+b.startMin,e=b.endHour*60+b.endMin;if(now>=s&&now<e)return b;}return null;}
+        function getNextBreak(){let now=getPHTMinutes(),min=Infinity,next=null;for(let b of breaks){let s=b.startHour*60+b.startMin,diff=s-now;if(diff>0&&diff<min){min=diff;next=b;}}return next?{break:next,minutes:min}:null;}
+        
+        function getPriorityZone() {
+            const phtHour = getHourInZone("Asia/Manila");
+            const isNightShift = (phtHour >= 21 || phtHour < 6);
+            
+            if (!isNightShift) {
+                return { zone: null, isPrepMode: true, reason: "📋 PREP MODE: Current PHT time is outside night shift hours (9PM-6AM).", suggestion: "Night shift starts at 9PM PHT. Please wait until then to call US timezones.", confidence: 0 };
+            }
+            
+            const usZones = timezones.filter(t => t.region === "us");
+            const activeZones = [];
+            
             for (let zone of usZones) {
-                let currentHour = getHourInZone(zone.tz);
-                let minutesToOpen = 0;
-                if (currentHour < zone.businessStart) minutesToOpen = (zone.businessStart - currentHour) * 60;
-                else if (currentHour >= zone.businessEnd) minutesToOpen = (24 - currentHour + zone.businessStart) * 60;
-                if (minutesToOpen > 0 && minutesToOpen < minMinutesToOpen) {
-                    minMinutesToOpen = minutesToOpen;
-                    nextOpen = zone;
+                const currentHour = getHourInZone(zone.tz);
+                const isBusinessHours = (currentHour >= zone.businessStart && currentHour < zone.businessEnd);
+                if (isBusinessHours) {
+                    const minutesUntilClose = (zone.businessEnd - currentHour) * 60 - getMinuteInZone(zone.tz);
+                    let priorityScore = 100 - ((currentHour - zone.businessStart) * 10);
+                    if (minutesUntilClose < 60 && minutesUntilClose > 0) priorityScore += 25;
+                    activeZones.push({ zone: zone.name, hour: currentHour, minute: getMinuteInZone(zone.tz), formattedTime: getCurrentInZone(zone.tz).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }), priorityScore: priorityScore, minutesUntilClose: minutesUntilClose });
                 }
             }
-            return { zone: null, isPrepMode: true, reason: "📋 PREP MODE: All US zones are outside business hours.", suggestion: nextOpen ? `⏰ ${nextOpen.name} opens in ${Math.floor(minMinutesToOpen/60)}h ${minMinutesToOpen%60}m. Prepare your scripts and leads now!` : "Check back during business hours.", confidence: 0, nextZone: nextOpen?.name, minutesToOpen: minMinutesToOpen };
+            
+            if (activeZones.length === 0) {
+                let soonestZone = null, minMinutesToOpen = Infinity;
+                for (let zone of usZones) {
+                    let currentHour = getHourInZone(zone.tz);
+                    let minutesToOpen = 0;
+                    if (currentHour < zone.businessStart) minutesToOpen = (zone.businessStart - currentHour) * 60 - getMinuteInZone(zone.tz);
+                    else if (currentHour >= zone.businessEnd) minutesToOpen = (24 - currentHour + zone.businessStart) * 60 - getMinuteInZone(zone.tz);
+                    if (minutesToOpen > 0 && minutesToOpen < minMinutesToOpen) { minMinutesToOpen = minutesToOpen; soonestZone = zone; }
+                }
+                return { zone: null, isPrepMode: true, reason: "📋 All US timezones are currently outside business hours.", suggestion: soonestZone ? `⏰ ${soonestZone.name} opens in ${Math.floor(minMinutesToOpen/60)}h ${minMinutesToOpen%60}m. Prepare your call scripts!` : "Check back during US business hours.", confidence: 10 };
+            }
+            
+            activeZones.sort((a, b) => b.priorityScore - a.priorityScore);
+            const best = activeZones[0];
+            let confidence = best.hour === 9 ? 95 : best.hour === 10 ? 92 : best.hour === 11 ? 88 : best.hour === 12 ? 85 : best.hour === 13 ? 80 : best.hour === 14 ? 75 : 70;
+            let urgencyNote = best.minutesUntilClose <= 60 && best.minutesUntilClose > 0 ? ` ⚠️ CLOSING SOON! Only ${best.minutesUntilClose} minutes left!` : (best.hour < 11 ? " 🌅 Early bird window - high response rate expected!" : "");
+            return { zone: best.zone, isPrepMode: false, reason: `${best.zone} is at ${best.formattedTime} local — within business hours.${urgencyNote}`, suggestion: `🎯 PRIORITY: Call ${best.zone} leads NOW. ${best.minutesUntilClose > 0 && best.minutesUntilClose <= 120 ? `They close in ${Math.floor(best.minutesUntilClose/60)}h ${best.minutesUntilClose%60}m.` : "Great time to connect!"}`, confidence: confidence, details: activeZones.map(z => `${z.zone}: ${z.formattedTime}`).join(" | ") };
         }
-        activeZones.sort((a, b) => a.hour - b.hour);
-        const best = activeZones[0];
-        let confidence = 85;
-        if (best.hour === 9) confidence = 95;
-        else if (best.hour === 10) confidence = 90;
-        else if (best.hour === 11) confidence = 85;
-        else if (best.hour === 12) confidence = 80;
-        else if (best.hour === 13) confidence = 75;
-        else if (best.hour === 14) confidence = 70;
-        else if (best.hour >= 15) confidence = 60;
-        return { zone: best.zone, isPrepMode: false, reason: `${best.zone} at ${best.hour}:00 local — business hours active.`, suggestion: `🎯 Focus on ${best.zone} leads now for best response rates.`, confidence, details: activeZones.map(z => `${z.zone} (${z.hour}:00)`).join(" | ") };
-    }
-
-    function renderClocks() { let html = ''; for (let tz of timezones) { let d = getCurrentInZone(tz.tz); let timeStr = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }); let isBiz = (d.getHours() >= tz.businessStart && d.getHours() < tz.businessEnd); html += `<div class="clock-card"><div>${tz.abbr}</div><div class="time-digital">${timeStr}</div><div><span class="business-status ${isBiz ? 'status-open' : 'status-closed'}">${isBiz ? '🟢 Open' : '🔴 Closed'}</span></div></div>`; } document.getElementById('clocksContainer').innerHTML = html; }
-    
-    function renderBreaks() { let active = getActiveBreak(), next = getNextBreak(); let html = ''; for (let b of breaks) { let isActive = active?.name === b.name; html += `<div class="break-row ${isActive ? 'active-break' : ''}"><span class="break-time-badge">${b.display}</span><span>${b.emoji} ${b.name}</span>${isActive ? '<span style="margin-left:auto;">🔔 NOW</span>' : ''}</div>`; } document.getElementById('breakList').innerHTML = html; if (next) document.getElementById('nextBreakCountdown').innerHTML = `⏰ Next: ${next.break.name} in ${Math.floor(next.minutes / 60)}h ${next.minutes % 60}m`; else document.getElementById('nextBreakCountdown').innerHTML = '✅ No breaks'; if (active && !window._lastBreakNotified && Notification.permission === 'granted') { new Notification("Break Time!", { body: `${active.name} now` }); window._lastBreakNotified = true; setTimeout(() => window._lastBreakNotified = false, 60000); } }
-    
-    function renderPriority() {
-        let p = getPriorityZone();
-        let active = isShiftActive();
-        document.getElementById('shiftStatus').innerHTML = active ? "🟢 SHIFT ACTIVE (9AM-6PM PHT)" : "⚫ OFF SHIFT";
-        const priorityElement = document.getElementById('priorityZone');
-        const confidenceFill = document.getElementById('confidenceFill');
-        if (p.isPrepMode || !p.zone) {
-            priorityElement.innerHTML = `📋 PREP MODE`;
-            priorityElement.className = 'priority-zone-large priority-prep';
-            document.getElementById('priorityReason').innerHTML = p.reason;
-            document.getElementById('nextBestWindow').innerHTML = `💡 ${p.suggestion}`;
-            document.getElementById('priorityConfidence').innerHTML = `Confidence: Low (Prep Mode)`;
-            confidenceFill.style.width = `15%`;
-            confidenceFill.classList.add('prep-mode-fill');
-            document.getElementById('priorityDetails').innerHTML = `⏰ ${p.nextZone ? `${p.nextZone} opens in ${Math.floor(p.minutesToOpen/60)}h ${p.minutesToOpen%60}m` : 'All zones closed. Check back during business hours.'}`;
-        } else {
-            priorityElement.innerHTML = `🎯 ${p.zone} FIRST`;
-            priorityElement.className = 'priority-zone-large priority-active';
-            document.getElementById('priorityReason').innerHTML = p.reason;
-            document.getElementById('nextBestWindow').innerHTML = `💡 ${p.suggestion}`;
-            document.getElementById('priorityConfidence').innerHTML = `Confidence: ${Math.round(p.confidence)}%`;
-            confidenceFill.style.width = `${p.confidence}%`;
-            confidenceFill.classList.remove('prep-mode-fill');
-            document.getElementById('priorityDetails').innerHTML = `📊 Active zones: ${p.details || p.zone}`;
+        
+        function renderClocks(){let html='';for(let tz of timezones){let d=getCurrentInZone(tz.tz);let timeStr=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true});let isBiz=(d.getHours()>=tz.businessStart&&d.getHours()<tz.businessEnd);html+=`<div class="clock-card"><div>${tz.abbr}</div><div class="time-digital">${timeStr}</div><div><span class="${isBiz?'status-open':'status-closed'}">${isBiz?'🟢 Open':'🔴 Closed'}</span></div></div>`;}document.getElementById('clocksContainer').innerHTML=html;}
+        
+        function renderBreaks(){let active=getActiveBreak(),next=getNextBreak();let html='';for(let b of breaks){let isActive=active?.name===b.name;html+=`<div class="break-item ${isActive?'active-break':''}"><span style="background:#1e2a3a; padding:4px 12px; border-radius:30px;">${b.display}</span><span>${b.emoji} ${b.name}</span>${isActive?'<span style="margin-left:auto;">🔔 NOW</span>':''}</div>`;}document.getElementById('breakList').innerHTML=html;if(next)document.getElementById('nextBreakCountdown').innerHTML=`⏰ Next: ${next.break.name} in ${Math.floor(next.minutes/60)}h ${next.minutes%60}m`;else document.getElementById('nextBreakCountdown').innerHTML='✅ No more breaks';if(active&&!window._lastBreakNotified&&Notification.permission==='granted'){new Notification("Break Time!",{body:`${active.name} now`});window._lastBreakNotified=true;setTimeout(()=>window._lastBreakNotified=false,60000);}}
+        
+        function renderPriority(){
+            let p=getPriorityZone();
+            let active=isShiftActive();
+            document.getElementById('shiftStatus').innerHTML=active?"🟢 NIGHT SHIFT ACTIVE (9PM-6AM PHT)":"⚫ OFF SHIFT (Daytime hours)";
+            let zoneElem=document.getElementById('priorityZone');
+            let confidenceFill=document.getElementById('confidenceFill');
+            if(p.isPrepMode||!p.zone){
+                zoneElem.innerHTML='📋 PREP MODE'; zoneElem.style.background='linear-gradient(135deg, #6b7280, #4b5563)'; zoneElem.style.webkitBackgroundClip='text'; zoneElem.style.backgroundClip='text'; zoneElem.style.color='transparent';
+                document.getElementById('priorityReason').innerHTML=p.reason; document.getElementById('nextBestWindow').innerHTML=`💡 ${p.suggestion}`;
+                document.getElementById('priorityConfidence').innerHTML='Confidence: Low (Prep Mode)'; confidenceFill.style.width='15%';
+            }else{
+                zoneElem.innerHTML=`🎯 ${p.zone} FIRST`; zoneElem.style.background='linear-gradient(135deg, #f59e0b, #ef4444)'; zoneElem.style.webkitBackgroundClip='text'; zoneElem.style.backgroundClip='text'; zoneElem.style.color='transparent';
+                document.getElementById('priorityReason').innerHTML=p.reason; document.getElementById('nextBestWindow').innerHTML=`💡 ${p.suggestion}`;
+                document.getElementById('priorityConfidence').innerHTML=`Confidence: ${Math.round(p.confidence)}%`; confidenceFill.style.width=`${p.confidence}%`;
+            }
         }
-    }
-    
-    function renderLeads() { let html = ''; for (let [zone, data] of Object.entries(leadData)) { html += `<div class="lead-card"><div class="lead-header" style="background:linear-gradient(135deg,${data.color},${data.color}aa)"><div class="lead-zone">📍 ${zone} · ${data.region}</div><div>${data.leads.toLocaleString()} leads</div></div><div class="lead-stats"><div><div class="lead-stat-number">${data.new.toLocaleString()}</div><div>🆕 New</div></div><div><div class="lead-stat-number">${data.open.toLocaleString()}</div><div>📞 Open</div></div><div><div class="lead-stat-number">${data.meetingSet}</div><div>✅ Meeting</div></div></div><button class="dial-btn" data-zone="${zone}">📞 Start Dialing ${zone}</button></div>`; } document.getElementById('leadsContainer').innerHTML = html; document.querySelectorAll('.dial-btn').forEach(btn => { btn.addEventListener('click', () => { recordCall(true, Math.floor(Math.random() * 12) + 2); window.open('https://sales.regen-digital.com/campaigns', '_blank'); }); }); }
-    
-    function updateSyncTime() { document.getElementById('lastSyncTime').innerHTML = `🔄 Last sync: ${new Date().toLocaleTimeString()}`; document.getElementById('globalDate').innerHTML = `📅 ${new Date().toLocaleDateString()}`; let total = Object.values(leadData).reduce((s, l) => s + l.leads, 0); document.getElementById('totalLeadsMetric').innerHTML = `📊 Total Leads: ${total.toLocaleString()}`; }
-
-    // Notes System
-    let notesArray = [];
-    function saveNotes() { localStorage.setItem('shiftpro_notes', JSON.stringify(notesArray)); }
-    function loadNotes() { let stored = localStorage.getItem('shiftpro_notes'); if (stored) { notesArray = JSON.parse(stored); saveNotes(); } renderNotesList(); }
-    function addOrUpdateNote(id, text, reminder) { if (!text.trim()) return false; if (id && notesArray.find(n => n.id == id)) { notesArray = notesArray.map(n => n.id == id ? { ...n, text: text.trim(), reminderTimestamp: reminder } : n); } else { notesArray.unshift({ id: Date.now() + Math.random(), text: text.trim(), reminderTimestamp: reminder, createdAt: Date.now(), notified: false }); } saveNotes(); renderNotesList(); return true; }
-    function deleteNote(id) { notesArray = notesArray.filter(n => n.id != id); saveNotes(); renderNotesList(); }
-    function checkReminders() { let now = Date.now(), updates = false; notesArray.forEach(n => { if (n.reminderTimestamp && n.reminderTimestamp <= now && !n.notified) { n.notified = true; updates = true; if (Notification.permission === 'granted') new Notification("⏰ Reminder", { body: n.text.substring(0, 100) }); playSound(); } }); if (updates) { saveNotes(); renderNotesList(); } }
-    function renderNotesList() { let container = document.getElementById('notesListContainer'), countSpan = document.getElementById('notesCountBadge'); if (!container) return; if (notesArray.length === 0) { container.innerHTML = '<div class="empty-notes">📝 No notes. Click + to add</div>'; if (countSpan) countSpan.innerText = '0'; return; } if (countSpan) countSpan.innerText = notesArray.length; let html = ''; for (let note of notesArray) { let reminderHtml = note.reminderTimestamp ? `<div class="reminder-badge">🔔 ${new Date(note.reminderTimestamp).toLocaleString()}</div>` : '<div class="reminder-badge" style="background:#6c757d;">📌 No reminder</div>'; html += `<div class="note-card"><div class="note-actions"><button class="note-btn edit-note-btn" data-id="${note.id}" data-text="${escapeHtml(note.text)}" data-reminder="${note.reminderTimestamp || ''}">✏️</button><button class="note-btn delete-note-btn" data-id="${note.id}">🗑️</button></div><div class="note-text">${escapeHtml(note.text)}</div><div class="note-meta"><span>📅 ${new Date(note.createdAt).toLocaleString()}</span>${reminderHtml}</div></div>`; } container.innerHTML = html; document.querySelectorAll('.delete-note-btn').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); deleteNote(parseFloat(btn.getAttribute('data-id'))); })); document.querySelectorAll('.edit-note-btn').forEach(btn => { btn.addEventListener('click', (e) => { let id = parseFloat(btn.getAttribute('data-id')); let text = btn.getAttribute('data-text'); let reminder = btn.getAttribute('data-reminder'); document.getElementById('editingNoteId').innerText = id; document.getElementById('modalNoteText').value = text; if (reminder && reminder != 'null' && reminder != '') { let d = new Date(parseFloat(reminder)); document.getElementById('modalReminderDate').value = d.toISOString().split('T')[0]; document.getElementById('modalReminderTime').value = d.toTimeString().slice(0, 5); } else { document.getElementById('modalReminderDate').value = ''; document.getElementById('modalReminderTime').value = ''; } document.getElementById('noteModal').classList.add('active'); }); }); }
-
-    // Appointment Tracker
-    let appointmentData = {};
-    let goals = { daily: 3, weekly: 15, monthly: 60 };
-    function loadAppointments() { let stored = localStorage.getItem('shiftpro_appointments'); if (stored) appointmentData = JSON.parse(stored); let goalStored = localStorage.getItem('shiftpro_goals'); if (goalStored) goals = JSON.parse(goalStored); updateAppointmentDisplay(); }
-    function saveAppointments() { localStorage.setItem('shiftpro_appointments', JSON.stringify(appointmentData)); localStorage.setItem('shiftpro_goals', JSON.stringify(goals)); updateAppointmentDisplay(); }
-    function getTodayKey() { return new Date().toISOString().split('T')[0]; }
-    function getWeekTotal() { let total = 0; let now = new Date(); let start = new Date(now); start.setDate(now.getDate() - now.getDay() + (now.getDay() === 0 ? -6 : 1)); for (let i = 0; i < 7; i++) { let d = new Date(start); d.setDate(start.getDate() + i); let key = d.toISOString().split('T')[0]; total += appointmentData[key] || 0; } return total; }
-    function getMonthTotal() { let total = 0; let now = new Date(); let monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`; for (let [key, val] of Object.entries(appointmentData)) { if (key.startsWith(monthKey)) total += val; } return total; }
-    function updateAppointmentDisplay() { let today = getTodayKey(); let todayCount = appointmentData[today] || 0; let weekCount = getWeekTotal(); let monthCount = getMonthTotal(); document.getElementById('todayCount').innerText = todayCount; document.getElementById('weekCount').innerText = weekCount; document.getElementById('monthCount').innerText = monthCount; document.getElementById('dailyGoalDisplay').innerHTML = `Goal: ${goals.daily}`; document.getElementById('weeklyGoalDisplay').innerHTML = `Goal: ${goals.weekly}`; document.getElementById('monthlyGoalDisplay').innerHTML = `Goal: ${goals.monthly}`; let achieved = todayCount >= goals.daily; document.getElementById('dailyStat').classList.toggle('achieved', achieved); document.getElementById('weeklyStat').classList.toggle('achieved', weekCount >= goals.weekly); document.getElementById('monthlyStat').classList.toggle('achieved', monthCount >= goals.monthly); if (achieved && !window._dailyNotified) { showToast(`🎉 Daily goal achieved! ${todayCount}/${goals.daily}`, true); playSound(); window._dailyNotified = true; setTimeout(() => window._dailyNotified = false, 86400000); } }
-    function setAppointment(dateKey, count) { appointmentData[dateKey] = count; saveAppointments(); if (count > 0) recordAppointment(); }
-
-    let selectedDate = null;
-    function renderCalendar(year, month) { let firstDay = new Date(year, month, 1), lastDay = new Date(year, month + 1, 0), startDay = firstDay.getDay(); let html = '<div style="display:contents;">'; for (let i = 0; i < startDay; i++) html += `<div class="calendar-day"></div>`; for (let d = 1; d <= lastDay.getDate(); d++) { let dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; let count = appointmentData[dateKey] || 0; html += `<div class="calendar-day ${selectedDate === dateKey ? 'selected' : ''}" data-date="${dateKey}"><div class="day-num">${d}</div><div class="app-count">${count}</div></div>`; } html += '</div>'; document.getElementById('calendarGrid').innerHTML = html; document.querySelectorAll('.calendar-day[data-date]').forEach(el => { el.addEventListener('click', () => { selectedDate = el.getAttribute('data-date'); document.getElementById('selectedAppointmentCount').value = appointmentData[selectedDate] || 0; renderCalendar(year, month); }); }); }
-    function openCalendarModal() { let today = new Date(); let year = today.getFullYear(), month = today.getMonth(); selectedDate = getTodayKey(); document.getElementById('calendarMonthYear').innerHTML = `${year}年 ${month + 1}月`; renderCalendar(year, month); document.getElementById('selectedAppointmentCount').value = appointmentData[selectedDate] || 0; document.getElementById('calendarModal').classList.add('active'); }
-
-    // Event Listeners (existing)
-    const noteModal = document.getElementById('noteModal'), calendarModalElem = document.getElementById('calendarModal');
-    document.getElementById('openModalBtn').addEventListener('click', () => { document.getElementById('editingNoteId').innerText = ''; document.getElementById('modalNoteText').value = ''; document.getElementById('modalReminderDate').value = ''; document.getElementById('modalReminderTime').value = ''; noteModal.classList.add('active'); });
-    document.getElementById('closeNoteModal').addEventListener('click', () => noteModal.classList.remove('active'));
-    document.getElementById('modalSubmitBtn').addEventListener('click', () => { let text = document.getElementById('modalNoteText').value.trim(); let reminder = null; if (document.getElementById('modalReminderDate').value && document.getElementById('modalReminderTime').value) { let dt = new Date(`${document.getElementById('modalReminderDate').value}T${document.getElementById('modalReminderTime').value}:00`); if (dt.getTime() > Date.now()) reminder = dt.getTime(); } let editId = document.getElementById('editingNoteId').innerText; if (editId) addOrUpdateNote(parseFloat(editId), text, reminder); else addOrUpdateNote(null, text, reminder); noteModal.classList.remove('active'); });
-    document.getElementById('appointmentTrackerBtn').addEventListener('click', openCalendarModal);
-    document.getElementById('openCalendarBtn').addEventListener('click', openCalendarModal);
-    document.getElementById('closeCalendarModal').addEventListener('click', () => calendarModalElem.classList.remove('active'));
-    document.getElementById('saveAppointmentBtn').addEventListener('click', () => { if (selectedDate) { let count = parseInt(document.getElementById('selectedAppointmentCount').value) || 0; setAppointment(selectedDate, count); openCalendarModal(); } });
-    document.getElementById('updateGoalsBtn').addEventListener('click', () => { goals.daily = Math.max(1, parseInt(document.getElementById('goalDaily').value) || 3); goals.weekly = Math.max(1, parseInt(document.getElementById('goalWeekly').value) || 15); goals.monthly = Math.max(1, parseInt(document.getElementById('goalMonthly').value) || 60); saveAppointments(); alert('Goals updated!'); calendarModalElem.classList.remove('active'); });
-    document.getElementById('goalDaily').value = goals.daily; document.getElementById('goalWeekly').value = goals.weekly; document.getElementById('goalMonthly').value = goals.monthly;
-    document.getElementById('exportDataBtn').addEventListener('click', () => { let data = { analytics, appointments: appointmentData, goals, notes: notesArray, exportDate: new Date().toISOString() }; let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); a.download = `shiftpro_backup_${new Date().toISOString().split('T')[0]}.json`; a.click(); showToast('Data exported!', true); });
-    document.getElementById('resetAnalyticsBtn').addEventListener('click', () => { if (confirm('Reset analytics?')) { analytics = { totalCalls: 0, connectedCalls: 0, totalTalkTime: 0, appointmentsSet: 0 }; updateAnalytics(); showToast('Analytics reset', true); } });
-    document.getElementById('exportAnalyticsBtn').addEventListener('click', () => document.getElementById('exportDataBtn').click());
-    document.getElementById('soundToggleBtn').addEventListener('click', () => { soundEnabled = !soundEnabled; document.getElementById('soundToggleBtn').innerHTML = soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF'; showToast(`Sound ${soundEnabled ? 'on' : 'off'}`, true); });
-    document.getElementById('themeToggle').addEventListener('click', () => { document.body.classList.toggle('dark'); document.getElementById('themeToggle').textContent = document.body.classList.contains('dark') ? '☀️ Light Mode' : '🌙 Dark Mode'; });
-    
-    // Vocabulary button listener
-    document.getElementById('generateWordsBtn').addEventListener('click', generateVocabulary);
-
-    let storedAnalytics = localStorage.getItem('shiftpro_analytics');
-    if (storedAnalytics) analytics = JSON.parse(storedAnalytics);
-    updateAnalytics();
-    if (Notification.permission !== "granted" && Notification.permission !== "denied") Notification.requestPermission();
-    renderLeads(); loadNotes(); loadAppointments();
-    setInterval(() => { renderClocks(); renderBreaks(); renderPriority(); updateSyncTime(); checkReminders(); updateAppointmentDisplay(); }, 1000);
-    renderClocks(); renderBreaks(); renderPriority(); updateSyncTime();
-</script>
+        
+        function renderLeads(){let html='';for(let[zone,data]of Object.entries(leadData)){html+=`<div class="lead-card"><div class="lead-header" style="background:linear-gradient(135deg,${data.color},${data.color}aa)"><div class="lead-zone">📍 ${zone} · ${data.region}</div><div>${data.leads.toLocaleString()} leads</div></div><div class="lead-stats"><div><div class="metric-value">${data.new.toLocaleString()}</div><div>🆕 New</div></div><div><div class="metric-value">${data.open.toLocaleString()}</div><div>📞 Open</div></div><div><div class="metric-value">${data.meetingSet}</div><div>✅ Meeting</div></div></div><button class="dial-btn" data-zone="${zone}">📞 Start Dialing ${zone}</button></div>`;}document.getElementById('leadsContainer').innerHTML=html;document.querySelectorAll('.dial-btn').forEach(btn=>{btn.addEventListener('click',()=>{recordCall(true,Math.floor(Math.random()*12)+3);window.open('https://sales.regen-digital.com/campaigns','_blank');});});}
+        
+        // Notes System
+        let notesArray=[];function saveNotes(){localStorage.setItem('shiftpro_notes',JSON.stringify(notesArray));}
+        function loadNotes(){let s=localStorage.getItem('shiftpro_notes');if(s)notesArray=JSON.parse(s);renderNotes();}
+        function addNote(text,reminder){if(!text.trim())return;notesArray.unshift({id:Date.now(),text:text.trim(),reminderTimestamp:reminder,createdAt:Date.now(),notified:false});saveNotes();renderNotes();}
+        function deleteNote(id){notesArray=notesArray.filter(n=>n.id!=id);saveNotes();renderNotes();}
+        function renderNotes(){let c=document.getElementById('notesListContainer'),cnt=document.getElementById('notesCountBadge');if(!notesArray.length){c.innerHTML='<div style="padding:20px; text-align:center;">📝 No notes. Click + to add</div>';cnt.innerText='0';return;}cnt.innerText=notesArray.length;let html='';for(let n of notesArray){html+=`<div style="background:rgba(0,0,0,0.2); border-radius:20px; padding:12px; margin-bottom:8px;"><div style="font-size:0.85rem;">${escapeHtml(n.text)}</div><div style="display:flex; justify-content:space-between; margin-top:6px;"><span style="font-size:0.65rem;">📅 ${new Date(n.createdAt).toLocaleString()}</span><button class="delete-note" data-id="${n.id}" style="background:#ef4444; border:none; border-radius:20px; padding:4px 12px; color:white; cursor:pointer;">Delete</button></div></div>`;}c.innerHTML=html;document.querySelectorAll('.delete-note').forEach(btn=>btn.addEventListener('click',()=>deleteNote(parseInt(btn.getAttribute('data-id')))));}
+        
+        // Appointment Tracker
+        let appointmentData={},goals={daily:3,weekly:15,monthly:60};
+        function loadAppointments(){let s=localStorage.getItem('shiftpro_appointments');if(s)appointmentData=JSON.parse(s);let g=localStorage.getItem('shiftpro_goals');if(g)goals=JSON.parse(g);updateApptDisplay();}
+        function saveAppointments(){localStorage.setItem('shiftpro_appointments',JSON.stringify(appointmentData));localStorage.setItem('shiftpro_goals',JSON.stringify(goals));updateApptDisplay();}
+        function getTodayKey(){return new Date().toISOString().split('T')[0];}
+        function getWeekTotal(){let total=0,now=new Date(),start=new Date(now);start.setDate(now.getDate()-now.getDay()+(now.getDay()===0?-6:1));for(let i=0;i<7;i++){let d=new Date(start);d.setDate(start.getDate()+i);let key=d.toISOString().split('T')[0];total+=appointmentData[key]||0;}return total;}
+        function getMonthTotal(){let total=0,now=new Date(),mk=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;for(let[k,v]of Object.entries(appointmentData))if(k.startsWith(mk))total+=v;return total;}
+        function updateApptDisplay(){let today=getTodayKey(),tc=appointmentData[today]||0,wc=getWeekTotal(),mc=getMonthTotal();document.getElementById('todayCount').innerText=tc;document.getElementById('weekCount').innerText=wc;document.getElementById('monthCount').innerText=mc;document.getElementById('quickTodayAppts').innerText=tc;document.getElementById('dailyGoalDisplay').innerHTML=`Goal: ${goals.daily}`;document.getElementById('weeklyGoalDisplay').innerHTML=`Goal: ${goals.weekly}`;document.getElementById('monthlyGoalDisplay').innerHTML=`Goal: ${goals.monthly}`;document.getElementById('dailyStat').classList.toggle('achieved',tc>=goals.daily);document.getElementById('weeklyStat').classList.toggle('achieved',wc>=goals.weekly);document.getElementById('monthlyStat').classList.toggle('achieved',mc>=goals.monthly);}
+        function setAppointment(dateKey,count){appointmentData[dateKey]=count;saveAppointments();if(count>0)recordAppointment();}
+        let selectedDate=null;
+        function renderCalendar(year,month){let firstDay=new Date(year,month,1),lastDay=new Date(year,month+1,0),startDay=firstDay.getDay();let html='';for(let i=0;i<startDay;i++)html+=`<div class="calendar-day"></div>`;for(let d=1;d<=lastDay.getDate();d++){let dateKey=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;let count=appointmentData[dateKey]||0;html+=`<div class="calendar-day ${selectedDate===dateKey?'selected':''}" data-date="${dateKey}"><div class="day-num">${d}</div><div class="app-count">${count}</div></div>`;}document.getElementById('calendarGrid').innerHTML=html;document.querySelectorAll('.calendar-day[data-date]').forEach(el=>{el.addEventListener('click',()=>{selectedDate=el.getAttribute('data-date');document.getElementById('selectedAppointmentCount').value=appointmentData[selectedDate]||0;renderCalendar(year,month);});});}
+        function openCalendarModal(){let today=new Date();selectedDate=getTodayKey();document.getElementById('calendarMonthYear').innerHTML=`${today.getFullYear()}年 ${today.getMonth()+1}月`;renderCalendar(today.getFullYear(),today.getMonth());document.getElementById('selectedAppointmentCount').value=appointmentData[selectedDate]||0;document.getElementById('calendarModal').classList.add('active');}
+        
+        // UI Event Listeners
+        document.getElementById('toggleSidebar').addEventListener('click',()=>{document.getElementById('sidebar').classList.toggle('collapsed');document.getElementById('mainContent').classList.toggle('expanded');document.querySelector('.toggle-sidebar').classList.toggle('collapsed');});
+        document.getElementById('themeToggle').addEventListener('click',()=>{document.body.classList.toggle('light');});
+        document.getElementById('generateWordsBtn').addEventListener('click',generateVocabulary);
+        document.getElementById('savedWordsBtn').addEventListener('click',()=>{renderSavedModal();document.getElementById('savedWordsModal').classList.add('active');});
+        document.getElementById('closeSavedModal').addEventListener('click',()=>document.getElementById('savedWordsModal').classList.remove('active'));
+        document.getElementById('closeSavedModalBtn').addEventListener('click',()=>document.getElementById('savedWordsModal').classList.remove('active'));
+        document.getElementById('clearAllSavedBtn').addEventListener('click',()=>{savedWords=[];saveWords();renderSavedModal();renderCurrentWords();showToast('All saved words cleared',true);});
+        document.getElementById('exportDataBtn').addEventListener('click',()=>{let data={analytics,appointments:appointmentData,goals,savedWords,exportDate:new Date().toISOString()};let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=`shiftpro_backup_${new Date().toISOString().split('T')[0]}.json`;a.click();showToast('Data exported!',true);});
+        document.getElementById('resetAnalyticsBtn').addEventListener('click',()=>{if(confirm('Reset analytics?')){analytics={totalCalls:0,connectedCalls:0,totalTalkTime:0,appointmentsSet:0};updateAnalytics();showToast('Analytics reset',true);}});
+        document.getElementById('exportAnalyticsBtn').addEventListener('click',()=>document.getElementById('exportDataBtn').click());
+        let soundOn=true;document.getElementById('soundToggleBtn').addEventListener('click',()=>{soundEnabled=!soundEnabled;document.getElementById('soundToggleBtn').innerHTML=soundEnabled?'🔊 Sound: ON':'🔇 Sound: OFF';showToast(`Sound ${soundEnabled?'on':'off'}`,true);});
+        document.getElementById('openCalendarBtn').addEventListener('click',openCalendarModal);
+        document.getElementById('closeCalendarModal').addEventListener('click',()=>document.getElementById('calendarModal').classList.remove('active'));
+        document.getElementById('saveAppointmentBtn').addEventListener('click',()=>{if(selectedDate){setAppointment(selectedDate,parseInt(document.getElementById('selectedAppointmentCount').value)||0);openCalendarModal();}});
+        document.getElementById('updateGoalsBtn').addEventListener('click',()=>{goals.daily=Math.max(1,parseInt(document.getElementById('goalDaily').value)||3);goals.weekly=Math.max(1,parseInt(document.getElementById('goalWeekly').value)||15);goals.monthly=Math.max(1,parseInt(document.getElementById('goalMonthly').value)||60);saveAppointments();alert('Goals updated!');document.getElementById('calendarModal').classList.remove('active');});
+        document.getElementById('goalDaily').value=goals.daily;document.getElementById('goalWeekly').value=goals.weekly;document.getElementById('goalMonthly').value=goals.monthly;
+        document.getElementById('openModalBtn').addEventListener('click',()=>{document.getElementById('modalNoteText').value='';document.getElementById('modalReminderDate').value='';document.getElementById('modalReminderTime').value='';document.getElementById('noteModal').classList.add('active');});
+        document.getElementById('closeNoteModal').addEventListener('click',()=>document.getElementById('noteModal').classList.remove('active'));
+        document.getElementById('modalSubmitBtn').addEventListener('click',()=>{let text=document.getElementById('modalNoteText').value.trim();if(!text){showToast('Please enter note',false);return;}let reminder=null;if(document.getElementById('modalReminderDate').value&&document.getElementById('modalReminderTime').value){let dt=new Date(`${document.getElementById('modalReminderDate').value}T${document.getElementById('modalReminderTime').value}:00`);if(dt.getTime()>Date.now())reminder=dt.getTime();}addNote(text,reminder);document.getElementById('noteModal').classList.remove('active');showToast('Note saved!',true);});
+        document.getElementById('appointmentTrackerBtn').addEventListener('click',openCalendarModal);
+        
+        // Init
+        let storedAnalytics=localStorage.getItem('shiftpro_analytics');if(storedAnalytics)analytics=JSON.parse(storedAnalytics);
+        updateAnalytics();loadSavedWords();loadNotes();loadAppointments();renderLeads();renderClocks();renderBreaks();renderPriority();
+        setInterval(()=>{renderClocks();renderBreaks();renderPriority();updateApptDisplay();},1000);
+        if(Notification.permission!=="granted"&&Notification.permission!=="denied")Notification.requestPermission();
+    </script>
 </body>
 </html>
