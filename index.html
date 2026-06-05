@@ -33,7 +33,6 @@
             background: linear-gradient(135deg, #e0e7ff 0%, #f1f5f9 100%);
             color: var(--text-dark);
         }
-        /* Sidebar Styles */
         .sidebar {
             position: fixed;
             left: 0;
@@ -68,7 +67,6 @@
         .menu-item:hover { background: rgba(59,130,246,0.2); }
         .menu-item.active { background: var(--primary); color: white; }
         .menu-item i { width: 24px; }
-        /* Main Content */
         .main-content {
             margin-left: 280px;
             padding: 24px;
@@ -78,7 +76,6 @@
         .main-content.expanded {
             margin-left: 0;
         }
-        /* Page Container */
         .page {
             display: none;
             animation: fadeIn 0.3s ease;
@@ -90,7 +87,6 @@
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        /* Toggle Button */
         .toggle-sidebar {
             position: fixed;
             left: 290px;
@@ -112,20 +108,18 @@
         .toggle-sidebar.collapsed {
             left: 20px;
         }
-        /* Header */
         .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 28px; padding: 16px 24px; background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border-radius: 24px; }
         .status-group { display: flex; gap: 12px; flex-wrap: wrap; }
-        .badge { padding: 8px 20px; border-radius: 40px; font-weight: 600; font-size: 0.8rem; }
+        .badge { padding: 8px 20px; border-radius: 40px; font-weight: 600; font-size: 0.8rem; cursor: pointer; }
         .badge-success { background: linear-gradient(135deg, #10b981, #059669); color: white; }
-        .badge-info { background: #2ecc71; color: white; cursor: pointer; }
+        .badge-info { background: #3b82f6; color: white; cursor: pointer; }
         .mode-toggle { background: rgba(255,255,255,0.2); border: none; padding: 8px 22px; border-radius: 40px; cursor: pointer; font-weight: 500; color: inherit; }
-        /* Cards */
         .section-card { background: var(--card-bg-dark); backdrop-filter: blur(12px); border-radius: 28px; padding: 24px; margin-bottom: 24px; border: 1px solid rgba(255,255,255,0.1); transition: all 0.3s; }
         body.light .section-card { background: var(--card-bg-light); border: 1px solid rgba(0,0,0,0.08); }
         .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
         .section-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; font-weight: 600; opacity: 0.7; }
         .grid-2col { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 24px; margin-bottom: 24px; }
-        .priority-zone { font-size: 2.5rem; font-weight: 800; margin: 12px 0; }
+        .priority-zone { font-size: 2.5rem; font-weight: 800; margin: 12px 0; background: linear-gradient(135deg, #f59e0b, #ef4444); -webkit-background-clip: text; background-clip: text; color: transparent; }
         .confidence-meter { height: 6px; background: rgba(255,255,255,0.2); border-radius: 10px; overflow: hidden; margin: 16px 0; }
         .confidence-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #10b981, #f59e0b); border-radius: 10px; transition: width 0.5s; }
         .vocab-container { background: rgba(139,92,246,0.15); border-radius: 24px; padding: 20px; margin-top: 16px; }
@@ -161,16 +155,24 @@
         .footer { text-align: center; margin-top: 32px; font-size: 0.7rem; opacity: 0.5; }
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 2000; display: flex; align-items: center; justify-content: center; visibility: hidden; opacity: 0; transition: 0.2s; }
         .modal-overlay.active { visibility: visible; opacity: 1; }
-        .modal-content { background: var(--card-bg-dark); border-radius: 32px; max-width: 500px; width: 90%; padding: 24px; border: 1px solid rgba(255,255,255,0.2); }
+        .modal-content { background: var(--card-bg-dark); border-radius: 32px; max-width: 500px; width: 90%; padding: 24px; border: 1px solid rgba(255,255,255,0.2); max-height: 85vh; overflow-y: auto; }
         .toast { position: fixed; bottom: 20px; right: 20px; background: #10b981; color: white; padding: 12px 24px; border-radius: 40px; z-index: 3000; animation: slideIn 0.3s ease; }
         @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-        @media (max-width: 768px) { .sidebar { width: 260px; } .main-content { margin-left: 0; } .toggle-sidebar { left: 20px; } .toggle-sidebar.collapsed { left: 20px; } }
-        .break-item { display: flex; align-items: center; gap: 12px; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 20px; margin-bottom: 8px; }
-        .active-break { border-left: 3px solid #f59e0b; }
+        @media (max-width: 768px) { .sidebar { width: 260px; } .main-content { margin-left: 0; } .toggle-sidebar { left: 20px; } }
+        .break-item { display: flex; align-items: center; gap: 12px; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 20px; margin-bottom: 8px; flex-wrap: wrap; }
+        .active-break { border-left: 3px solid #f59e0b; background: rgba(245,158,11,0.1); }
+        .edit-break-btn { background: var(--primary); border: none; border-radius: 20px; padding: 4px 12px; color: white; cursor: pointer; margin-left: auto; font-size: 0.7rem; }
+        .delete-break-btn { background: #ef4444; border: none; border-radius: 20px; padding: 4px 12px; color: white; cursor: pointer; margin-left: 8px; font-size: 0.7rem; }
+        .add-break-btn { background: var(--success); border: none; border-radius: 40px; padding: 8px 16px; color: white; cursor: pointer; margin-top: 12px; width: 100%; }
+        .shift-edit-btn { background: var(--secondary); border: none; border-radius: 40px; padding: 8px 16px; color: white; cursor: pointer; margin-bottom: 12px; width: 100%; }
+        .calendar-day { background: rgba(0,0,0,0.2); border-radius: 12px; padding: 8px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .calendar-day:hover { background: var(--primary); }
+        .calendar-day.selected { background: var(--primary); border: 2px solid white; }
+        .day-num { font-size: 1rem; font-weight: 600; }
+        .app-count { font-size: 0.7rem; opacity: 0.8; }
     </style>
 </head>
 <body>
-    <!-- Sidebar -->
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <i class="fas fa-chart-line" style="font-size: 1.5rem; color: #8b5cf6;"></i>
@@ -199,19 +201,20 @@
             </div>
         </div>
         
-        <!-- DASHBOARD PAGE -->
         <div id="dashboardPage" class="page active-page">
             <div class="grid-2col">
                 <div class="section-card">
                     <div class="section-header"><span class="section-title">🎯 REAL-TIME CALL PRIORITY</span><span id="priorityConfidence">Confidence: --</span></div>
                     <div class="priority-zone" id="priorityZone">—</div>
-                    <div id="priorityReason" style="font-size:0.85rem;">Analyzing timezones based on PHT shift (9PM-6AM)...</div>
+                    <div id="priorityReason" style="font-size:0.85rem;">Analyzing timezones based on PHT shift...</div>
                     <div class="confidence-meter"><div class="confidence-fill" id="confidenceFill"></div></div>
                     <div id="nextBestWindow" style="margin-top: 12px; font-size:0.75rem; background:rgba(255,255,255,0.05); padding:10px; border-radius:20px;"></div>
                 </div>
                 <div class="section-card">
                     <div class="section-header"><span class="section-title">☕ BREAK SCHEDULE (PHT)</span><span id="nextBreakCountdown">--</span></div>
+                    <button id="editShiftBtn" class="shift-edit-btn"><i class="fas fa-clock"></i> Edit Shift Hours (9PM-6AM)</button>
                     <div id="breakList"></div>
+                    <button id="addBreakBtn" class="add-break-btn"><i class="fas fa-plus"></i> Add New Break</button>
                 </div>
             </div>
             <div class="clocks-grid" id="clocksContainer"></div>
@@ -225,7 +228,6 @@
             </div>
         </div>
         
-        <!-- VOCABULARY PAGE -->
         <div id="vocabularyPage" class="page">
             <div class="section-card">
                 <div class="section-header"><span class="section-title">📖 VOCABULARY BUILDER PRO</span><span id="savedCountBadge2" style="background:#8b5cf6; padding:4px 12px; border-radius:20px;">0 saved</span></div>
@@ -235,18 +237,15 @@
                         <button id="generateWordsBtn" class="btn-primary"><i class="fas fa-dice"></i> Generate Words</button>
                         <button id="savedWordsBtn" class="btn-primary btn-success"><i class="fas fa-star"></i> Saved Words</button>
                     </div>
-                    <div id="vocabWordsList" class="vocab-words-grid">
-                        <div style="padding:20px; text-align:center; opacity:0.6;">Click "Generate Words" to discover new vocabulary! ⭐ Save your favorites</div>
-                    </div>
-                    <div style="font-size:0.7rem; margin-top:12px; opacity:0.6;">💡 Click any word to see meaning • Click ⭐ to save • Click a word again to close meaning</div>
+                    <div id="vocabWordsList" class="vocab-words-grid"></div>
+                    <div style="font-size:0.7rem; margin-top:12px; opacity:0.6;">💡 Click any word to see meaning • Click ⭐ to save</div>
                 </div>
             </div>
         </div>
         
-        <!-- ANALYTICS PAGE -->
         <div id="analyticsPage" class="page">
             <div class="section-card">
-                <div class="section-header"><span class="section-title">📊 CALL ANALYTICS DASHBOARD</span><span style="font-size:0.7rem;">Synced with Dialer</span></div>
+                <div class="section-header"><span class="section-title">📊 CALL ANALYTICS DASHBOARD</span></div>
                 <div class="analytics-grid">
                     <div class="metric-card"><div class="metric-value" id="totalCalls">0</div><div class="metric-label">Total Calls</div></div>
                     <div class="metric-card"><div class="metric-value" id="connectRate">0%</div><div class="metric-label">Connection Rate</div></div>
@@ -261,7 +260,6 @@
             </div>
         </div>
         
-        <!-- APPOINTMENTS PAGE -->
         <div id="appointmentsPage" class="page">
             <div class="section-card">
                 <div class="section-header"><span class="section-title">📊 APPOINTMENT TRACKER</span></div>
@@ -274,7 +272,6 @@
             </div>
         </div>
         
-        <!-- LEADS PAGE -->
         <div id="leadsPage" class="page">
             <div class="section-card">
                 <div class="section-header"><span class="section-title">📞 LEAD CAMPAIGNS</span></div>
@@ -282,7 +279,6 @@
             </div>
         </div>
         
-        <!-- NOTES PAGE -->
         <div id="notesPage" class="page">
             <div class="section-card">
                 <div class="section-header"><span class="section-title">📌 SMART STICKY NOTES</span><span id="notesCountBadge" style="background:#00000030; padding:3px 10px; border-radius:20px;">0</span></div>
@@ -291,7 +287,7 @@
             </div>
         </div>
         
-        <div class="footer">🔒 Enterprise Suite · Vocabulary Builder Pro · Priority Engine Based on PHT Shift (9PM-6AM)</div>
+        <div class="footer">🔒 Enterprise Suite · Editable Shifts & Breaks · Priority Engine Based on Custom PHT Shift</div>
     </div>
     
     <!-- Modals -->
@@ -299,25 +295,14 @@
     
     <div id="savedWordsModal" class="modal-overlay"><div class="modal-content"><div class="section-header"><h3>⭐ Saved Vocabulary</h3><button class="close-modal" id="closeSavedModal" style="background:none; border:none; font-size:24px; cursor:pointer;">&times;</button></div><div id="savedWordsListContainer" style="max-height:400px; overflow-y:auto;"></div><div style="display:flex; gap:12px; margin-top:20px;"><button id="clearAllSavedBtn" class="btn-outline" style="background:#ef444420; color:#ef4444;">Clear All</button><button id="closeSavedModalBtn" class="btn-primary">Close</button></div></div></div>
     
-    <div id="calendarModal" class="modal-overlay"><div class="modal-content"><div class="section-header"><h3>📅 Appointment Calendar</h3><button class="close-modal" id="closeCalendarModal" style="background:none; border:none; font-size:24px; cursor:pointer;">&times;</button></div><div id="calendarMonthYear" style="text-align:center;"></div><div id="calendarGrid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin:20px 0;"></div><div style="display:flex; gap:12px;"><input type="number" id="selectedAppointmentCount" placeholder="Appointments" style="flex:1; padding:12px; border-radius:40px;"><button id="saveAppointmentBtn" class="btn-primary">Save</button></div><div class="goal-settings" style="margin-top:20px;"><h4>Set Goals</h4><div style="display:flex; gap:12px; margin:12px 0;"><label>Daily:</label><input type="number" id="goalDaily" style="flex:1;"><label>Weekly:</label><input type="number" id="goalWeekly" style="flex:1;"><label>Monthly:</label><input type="number" id="goalMonthly" style="flex:1;"></div><button id="updateGoalsBtn" class="btn-primary" style="width:100%;">Update Goals</button></div></div></div>
+    <div id="calendarModal" class="modal-overlay"><div class="modal-content"><div class="section-header"><h3>📅 Appointment Calendar</h3><button class="close-modal" id="closeCalendarModal" style="background:none; border:none; font-size:24px; cursor:pointer;">&times;</button></div><div id="calendarMonthYear" style="text-align:center; margin-bottom:16px;"></div><div id="calendarGrid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin:20px 0;"></div><div style="display:flex; gap:12px;"><input type="number" id="selectedAppointmentCount" placeholder="Appointments" style="flex:1; padding:12px; border-radius:40px;"><button id="saveAppointmentBtn" class="btn-primary">Save</button></div><div class="goal-settings" style="margin-top:20px;"><h4>Set Goals</h4><div style="display:flex; gap:12px; margin:12px 0;"><label>Daily:</label><input type="number" id="goalDaily" style="flex:1;"><label>Weekly:</label><input type="number" id="goalWeekly" style="flex:1;"><label>Monthly:</label><input type="number" id="goalMonthly" style="flex:1;"></div><button id="updateGoalsBtn" class="btn-primary" style="width:100%;">Update Goals</button></div></div></div>
+    
+    <div id="breakModal" class="modal-overlay"><div class="modal-content"><div class="section-header"><h3>✏️ Edit Break</h3><button class="close-modal" id="closeBreakModal" style="background:none; border:none; font-size:24px; cursor:pointer;">&times;</button></div><input type="text" id="breakNameInput" placeholder="Break Name" style="width:100%; padding:10px; border-radius:40px; margin:8px 0;"><div style="display:flex; gap:12px; margin:12px 0;"><input type="number" id="breakStartHour" placeholder="Start Hour (0-23)" min="0" max="23" style="flex:1; padding:8px; border-radius:40px;"><input type="number" id="breakStartMin" placeholder="Min" min="0" max="59" style="flex:1; padding:8px; border-radius:40px;"></div><div style="display:flex; gap:12px; margin:12px 0;"><input type="number" id="breakEndHour" placeholder="End Hour (0-23)" min="0" max="23" style="flex:1; padding:8px; border-radius:40px;"><input type="number" id="breakEndMin" placeholder="Min" min="0" max="59" style="flex:1; padding:8px; border-radius:40px;"></div><input type="text" id="breakEmoji" placeholder="Emoji (e.g., ☕)" style="width:100%; padding:10px; border-radius:40px; margin:8px 0;"><button id="saveBreakBtn" class="btn-primary" style="width:100%; margin-top:12px;">Save Break</button><button id="deleteBreakConfirmBtn" style="background:#ef4444; margin-top:8px; width:100%;" class="btn-primary">Delete Break</button><input type="hidden" id="editingBreakIndex"></div></div>
+    
+    <div id="shiftModal" class="modal-overlay"><div class="modal-content"><div class="section-header"><h3>⏰ Edit Night Shift Hours (PHT)</h3><button class="close-modal" id="closeShiftModal" style="background:none; border:none; font-size:24px; cursor:pointer;">&times;</button></div><div style="margin:16px 0;"><label>Shift Start Hour (0-23): </label><input type="number" id="shiftStartHour" min="0" max="23" step="1" value="21" style="padding:8px; border-radius:40px; width:100px;"><label style="margin-left:12px;">Shift End Hour (0-23): </label><input type="number" id="shiftEndHour" min="0" max="23" step="1" value="6" style="padding:8px; border-radius:40px; width:100px;"><p style="font-size:0.7rem; margin-top:8px;">Note: Shift spans overnight (e.g., 21 to 6 = 9PM to 6AM)</p></div><button id="saveShiftBtn" class="btn-primary" style="width:100%;">Update Shift Hours</button></div></div>
     
     <script>
-        // ======================== PAGE NAVIGATION ========================
-        function navigateToPage(pageId) {
-            document.querySelectorAll('.page').forEach(page => page.classList.remove('active-page'));
-            document.getElementById(pageId + 'Page').classList.add('active-page');
-            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
-            document.querySelector(`.menu-item[data-page="${pageId}"]`).classList.add('active');
-        }
-        
-        document.querySelectorAll('.menu-item').forEach(item => {
-            item.addEventListener('click', () => {
-                const page = item.getAttribute('data-page');
-                navigateToPage(page);
-            });
-        });
-        
-        // ======================== VOCABULARY SYSTEM ========================
+        // Vocabulary Database
         const vocabularyDB = [
             { word: "Ephemeral", meaning: "Lasting for a very short time; transient" }, { word: "Loquacious", meaning: "Tending to talk a great deal; talkative" }, { word: "Resilient", meaning: "Able to withstand or recover quickly" }, { word: "Ubiquitous", meaning: "Present everywhere" }, { word: "Meticulous", meaning: "Showing great attention to detail" }, { word: "Benevolent", meaning: "Well-meaning and kindly" }, { word: "Cogent", meaning: "Clear, logical, and convincing" }, { word: "Diligent", meaning: "Careful and persistent work" }, { word: "Eloquent", meaning: "Fluent and persuasive in speaking" }, { word: "Frugal", meaning: "Sparing or economical" }, { word: "Gregarious", meaning: "Fond of company; sociable" }, { word: "Humble", meaning: "Modest; low estimate of importance" }, { word: "Intrepid", meaning: "Fearless; adventurous" }, { word: "Jubilant", meaning: "Feeling great happiness" }, { word: "Keen", meaning: "Eager or enthusiastic" }, { word: "Luminous", meaning: "Full of light; bright" }, { word: "Mundane", meaning: "Lacking interest; dull" }, { word: "Nostalgic", meaning: "Sentimental about the past" }, { word: "Optimistic", meaning: "Hopeful about the future" }, { word: "Pragmatic", meaning: "Sensible and realistic" }, { word: "Quaint", meaning: "Attractively old-fashioned" }, { word: "Resolute", meaning: "Determined and purposeful" }, { word: "Serene", meaning: "Calm and peaceful" }, { word: "Tenacious", meaning: "Persistent; holding firm" }, { word: "Uplift", meaning: "Raise spirits; inspire" }, { word: "Vibrant", meaning: "Full of energy" }, { word: "Whimsical", meaning: "Playfully quaint" }, { word: "Xenial", meaning: "Friendly to guests" }, { word: "Yearning", meaning: "Intense longing" }, { word: "Zealous", meaning: "Great energy for a cause" }
         ];
@@ -330,7 +315,7 @@
         function saveWords() { localStorage.setItem('shiftpro_saved_vocab', JSON.stringify(savedWords)); updateSavedBadges(); }
         function updateSavedBadges() { document.getElementById('savedCountBadge2').innerText = savedWords.length; }
         function isWordSaved(word) { return savedWords.some(w => w.word === word); }
-        function addSavedWord(word, meaning) { if(!isWordSaved(word)) { savedWords.unshift({word, meaning, savedAt: new Date().toISOString()}); saveWords(); showToast(`⭐ "${word}" saved!`, true); renderCurrentWords(); } else { showToast(`"${word}" already saved`, false); } }
+        function addSavedWord(word, meaning) { if(!isWordSaved(word)) { savedWords.unshift({word, meaning, savedAt: new Date().toISOString()}); saveWords(); showToast(`⭐ "${word}" saved!`, true); renderCurrentWords(); renderSavedModal(); } }
         function removeSavedWord(word) { savedWords = savedWords.filter(w => w.word !== word); saveWords(); renderCurrentWords(); renderSavedModal(); showToast(`Removed "${word}"`, true); }
         
         function getRandomWords(count) { let shuffled = [...vocabularyDB]; for(let i=shuffled.length-1;i>0;i--){ let j=Math.floor(Math.random()*(i+1)); [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]; } return shuffled.slice(0, Math.min(count, shuffled.length)); }
@@ -364,10 +349,14 @@
             document.querySelectorAll('.remove-saved').forEach(btn => { btn.addEventListener('click', () => removeSavedWord(btn.getAttribute('data-word'))); });
         }
         
-        function escapeHtml(str) { return str.replace(/[&<>]/g, m => m==='&'?'&amp;':m==='<'?'&lt;':'&gt;'); }
-        function showToast(msg, success=true) { let t=document.createElement('div'); t.className='toast'; t.style.background=success?'#10b981':'#ef4444'; t.innerText=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3000); }
+        // Timezone and Shift Logic
+        let shiftConfig = { startHour: 21, endHour: 6 };
+        let breaks = [
+            { name: "Break 1", startHour: 23, startMin: 0, endHour: 23, endMin: 15, display: "11:00 PM – 11:15 PM", emoji: "☕" },
+            { name: "Lunch", startHour: 1, startMin: 0, endHour: 2, endMin: 0, display: "1:00 AM – 2:00 AM", emoji: "🍱" },
+            { name: "Break 2", startHour: 4, startMin: 0, endHour: 4, endMin: 15, display: "4:00 AM – 4:15 AM", emoji: "☕" }
+        ];
         
-        // ======================== CORE SYSTEMS ========================
         const timezones = [
             { name: "PHT", tz: "Asia/Manila", abbr: "PHT", region: "base", businessStart: 9, businessEnd: 18 },
             { name: "ET", tz: "America/New_York", abbr: "ET", region: "us", businessStart: 9, businessEnd: 17 },
@@ -375,13 +364,7 @@
             { name: "MT", tz: "America/Denver", abbr: "MT", region: "us", businessStart: 9, businessEnd: 17 },
             { name: "PT", tz: "America/Los_Angeles", abbr: "PT", region: "us", businessStart: 9, businessEnd: 17 }
         ];
-
-        const breaks = [
-            { name: "Break 1", startHour: 23, startMin: 0, endHour: 23, endMin: 15, display: "11:00 PM – 11:15 PM", emoji: "☕" },
-            { name: "Lunch", startHour: 1, startMin: 0, endHour: 2, endMin: 0, display: "1:00 AM – 2:00 AM", emoji: "🍱" },
-            { name: "Break 2", startHour: 4, startMin: 0, endHour: 4, endMin: 15, display: "4:00 AM – 4:15 AM", emoji: "☕" }
-        ];
-
+        
         const leadData = {
             "CT": { leads: 3608, new: 2466, open: 1140, meetingSet: 2, color: "#f39c12", region: "Texas" },
             "ET": { leads: 7465, new: 5425, open: 2040, meetingSet: 0, color: "#e74c3c", region: "Eastern" },
@@ -405,90 +388,125 @@
             localStorage.setItem('shiftpro_analytics',JSON.stringify(analytics)); 
         }
         
-        function recordCall(connected,talkTime=3){analytics.totalCalls++;if(connected){analytics.connectedCalls++;analytics.totalTalkTime+=talkTime;}updateAnalytics();showToast(connected?`📞 Call +${talkTime}min`:`📞 No answer`,connected);if(soundEnabled)new Audio('data:audio/wav;base64,U3RlYWx0aA==').play().catch(()=>{});}
-        function recordAppointment(){analytics.appointmentsSet++;updateAnalytics();showToast(`✅ Appointment set!`,true);if(soundEnabled)new Audio('data:audio/wav;base64,U3RlYWx0aA==').play().catch(()=>{});}
-        
         function getCurrentInZone(tz){return new Date(new Date().toLocaleString("en-US",{timeZone:tz}));}
         function getHourInZone(tz){return getCurrentInZone(tz).getHours();}
         function getMinuteInZone(tz){return getCurrentInZone(tz).getMinutes();}
         function getPHTMinutes(){let d=getCurrentInZone("Asia/Manila");return d.getHours()*60+d.getMinutes();}
-        function isShiftActive(){let h=getHourInZone("Asia/Manila");return h>=21 || h<6;}
         
-        function getActiveBreak(){let now=getPHTMinutes();for(let b of breaks){let s=b.startHour*60+b.startMin,e=b.endHour*60+b.endMin;if(now>=s&&now<e)return b;}return null;}
+        function isShiftActive() {
+            let currentHour = getHourInZone("Asia/Manila");
+            if (shiftConfig.startHour < shiftConfig.endHour) {
+                return currentHour >= shiftConfig.startHour && currentHour < shiftConfig.endHour;
+            } else {
+                return currentHour >= shiftConfig.startHour || currentHour < shiftConfig.endHour;
+            }
+        }
+        
+        function getActiveBreak(){let now=getPHTMinutes();for(let b of breaks){let s=b.startHour*60+b.startMin, e=b.endHour*60+b.endMin;if(now>=s&&now<e)return b;}return null;}
         function getNextBreak(){let now=getPHTMinutes(),min=Infinity,next=null;for(let b of breaks){let s=b.startHour*60+b.startMin,diff=s-now;if(diff>0&&diff<min){min=diff;next=b;}}return next?{break:next,minutes:min}:null;}
         
         function getPriorityZone() {
             const phtHour = getHourInZone("Asia/Manila");
-            const isNightShift = (phtHour >= 21 || phtHour < 6);
-            
+            const isNightShift = isShiftActive();
             if (!isNightShift) {
-                return { zone: null, isPrepMode: true, reason: "📋 PREP MODE: Current PHT time is outside night shift hours (9PM-6AM).", suggestion: "Night shift starts at 9PM PHT. Please wait until then to call US timezones.", confidence: 0 };
+                return { zone: null, isPrepMode: true, reason: `📋 PREP MODE: Current PHT time is outside night shift hours (${shiftConfig.startHour}:00-${shiftConfig.endHour}:00).`, suggestion: "Night shift will start soon. Prepare call scripts.", confidence: 0 };
             }
-            
             const usZones = timezones.filter(t => t.region === "us");
             const activeZones = [];
-            
             for (let zone of usZones) {
                 const currentHour = getHourInZone(zone.tz);
                 const isBusinessHours = (currentHour >= zone.businessStart && currentHour < zone.businessEnd);
                 if (isBusinessHours) {
-                    const minutesUntilClose = (zone.businessEnd - currentHour) * 60 - getMinuteInZone(zone.tz);
                     let priorityScore = 100 - ((currentHour - zone.businessStart) * 10);
-                    if (minutesUntilClose < 60 && minutesUntilClose > 0) priorityScore += 25;
-                    activeZones.push({ zone: zone.name, hour: currentHour, minute: getMinuteInZone(zone.tz), formattedTime: getCurrentInZone(zone.tz).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }), priorityScore: priorityScore, minutesUntilClose: minutesUntilClose });
+                    activeZones.push({ zone: zone.name, formattedTime: getCurrentInZone(zone.tz).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }), priorityScore });
                 }
             }
-            
-            if (activeZones.length === 0) {
-                let soonestZone = null, minMinutesToOpen = Infinity;
-                for (let zone of usZones) {
-                    let currentHour = getHourInZone(zone.tz);
-                    let minutesToOpen = 0;
-                    if (currentHour < zone.businessStart) minutesToOpen = (zone.businessStart - currentHour) * 60 - getMinuteInZone(zone.tz);
-                    else if (currentHour >= zone.businessEnd) minutesToOpen = (24 - currentHour + zone.businessStart) * 60 - getMinuteInZone(zone.tz);
-                    if (minutesToOpen > 0 && minutesToOpen < minMinutesToOpen) { minMinutesToOpen = minutesToOpen; soonestZone = zone; }
-                }
-                return { zone: null, isPrepMode: true, reason: "📋 All US timezones are currently outside business hours.", suggestion: soonestZone ? `⏰ ${soonestZone.name} opens in ${Math.floor(minMinutesToOpen/60)}h ${minMinutesToOpen%60}m. Prepare your call scripts!` : "Check back during US business hours.", confidence: 10 };
-            }
-            
-            activeZones.sort((a, b) => b.priorityScore - a.priorityScore);
+            if (activeZones.length === 0) return { zone: null, isPrepMode: true, reason: "All US timezones are currently outside business hours.", suggestion: "Check back during US business hours.", confidence: 10 };
+            activeZones.sort((a,b)=>b.priorityScore-a.priorityScore);
             const best = activeZones[0];
-            let confidence = best.hour === 9 ? 95 : best.hour === 10 ? 92 : best.hour === 11 ? 88 : best.hour === 12 ? 85 : best.hour === 13 ? 80 : best.hour === 14 ? 75 : 70;
-            let urgencyNote = best.minutesUntilClose <= 60 && best.minutesUntilClose > 0 ? ` ⚠️ CLOSING SOON! Only ${best.minutesUntilClose} minutes left!` : (best.hour < 11 ? " 🌅 Early bird window - high response rate expected!" : "");
-            return { zone: best.zone, isPrepMode: false, reason: `${best.zone} is at ${best.formattedTime} local — within business hours.${urgencyNote}`, suggestion: `🎯 PRIORITY: Call ${best.zone} leads NOW. ${best.minutesUntilClose > 0 && best.minutesUntilClose <= 120 ? `They close in ${Math.floor(best.minutesUntilClose/60)}h ${best.minutesUntilClose%60}m.` : "Great time to connect!"}`, confidence: confidence, details: activeZones.map(z => `${z.zone}: ${z.formattedTime}`).join(" | ") };
+            return { zone: best.zone, isPrepMode: false, reason: `${best.zone} is at ${best.formattedTime} — within business hours.`, suggestion: `🎯 PRIORITY: Call ${best.zone} leads NOW.`, confidence: 85 };
+        }
+        
+        function renderPriority() {
+            let p=getPriorityZone();
+            let active=isShiftActive();
+            document.getElementById('shiftStatus').innerHTML=active?`🟢 NIGHT SHIFT ACTIVE (${shiftConfig.startHour}:00-${shiftConfig.endHour}:00 PHT)`:"⚫ OFF SHIFT";
+            let zoneElem=document.getElementById('priorityZone');
+            let confidenceFill=document.getElementById('confidenceFill');
+            if(p.isPrepMode||!p.zone){
+                zoneElem.innerHTML='📋 PREP MODE';
+                document.getElementById('priorityReason').innerHTML=p.reason;
+                document.getElementById('nextBestWindow').innerHTML=`💡 ${p.suggestion}`;
+                document.getElementById('priorityConfidence').innerHTML='Confidence: Low';
+                confidenceFill.style.width='15%';
+            }else{
+                zoneElem.innerHTML=`🎯 ${p.zone} FIRST`;
+                document.getElementById('priorityReason').innerHTML=p.reason;
+                document.getElementById('nextBestWindow').innerHTML=`💡 ${p.suggestion}`;
+                document.getElementById('priorityConfidence').innerHTML=`Confidence: ${Math.round(p.confidence)}%`;
+                confidenceFill.style.width=`${p.confidence}%`;
+            }
         }
         
         function renderClocks(){let html='';for(let tz of timezones){let d=getCurrentInZone(tz.tz);let timeStr=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true});let isBiz=(d.getHours()>=tz.businessStart&&d.getHours()<tz.businessEnd);html+=`<div class="clock-card"><div>${tz.abbr}</div><div class="time-digital">${timeStr}</div><div><span class="${isBiz?'status-open':'status-closed'}">${isBiz?'🟢 Open':'🔴 Closed'}</span></div></div>`;}document.getElementById('clocksContainer').innerHTML=html;}
         
-        function renderBreaks(){let active=getActiveBreak(),next=getNextBreak();let html='';for(let b of breaks){let isActive=active?.name===b.name;html+=`<div class="break-item ${isActive?'active-break':''}"><span style="background:#1e2a3a; padding:4px 12px; border-radius:30px;">${b.display}</span><span>${b.emoji} ${b.name}</span>${isActive?'<span style="margin-left:auto;">🔔 NOW</span>':''}</div>`;}document.getElementById('breakList').innerHTML=html;if(next)document.getElementById('nextBreakCountdown').innerHTML=`⏰ Next: ${next.break.name} in ${Math.floor(next.minutes/60)}h ${next.minutes%60}m`;else document.getElementById('nextBreakCountdown').innerHTML='✅ No more breaks';if(active&&!window._lastBreakNotified&&Notification.permission==='granted'){new Notification("Break Time!",{body:`${active.name} now`});window._lastBreakNotified=true;setTimeout(()=>window._lastBreakNotified=false,60000);}}
+        function formatTimeDisplay(hour, minute) { let period = hour >= 12 ? 'PM' : 'AM'; let h12 = hour % 12 || 12; return `${h12}:${String(minute).padStart(2,'0')} ${period}`; }
         
-        function renderPriority(){
-            let p=getPriorityZone();
-            let active=isShiftActive();
-            document.getElementById('shiftStatus').innerHTML=active?"🟢 NIGHT SHIFT ACTIVE (9PM-6AM PHT)":"⚫ OFF SHIFT (Daytime hours)";
-            let zoneElem=document.getElementById('priorityZone');
-            let confidenceFill=document.getElementById('confidenceFill');
-            if(p.isPrepMode||!p.zone){
-                zoneElem.innerHTML='📋 PREP MODE'; zoneElem.style.background='linear-gradient(135deg, #6b7280, #4b5563)'; zoneElem.style.webkitBackgroundClip='text'; zoneElem.style.backgroundClip='text'; zoneElem.style.color='transparent';
-                document.getElementById('priorityReason').innerHTML=p.reason; document.getElementById('nextBestWindow').innerHTML=`💡 ${p.suggestion}`;
-                document.getElementById('priorityConfidence').innerHTML='Confidence: Low (Prep Mode)'; confidenceFill.style.width='15%';
-            }else{
-                zoneElem.innerHTML=`🎯 ${p.zone} FIRST`; zoneElem.style.background='linear-gradient(135deg, #f59e0b, #ef4444)'; zoneElem.style.webkitBackgroundClip='text'; zoneElem.style.backgroundClip='text'; zoneElem.style.color='transparent';
-                document.getElementById('priorityReason').innerHTML=p.reason; document.getElementById('nextBestWindow').innerHTML=`💡 ${p.suggestion}`;
-                document.getElementById('priorityConfidence').innerHTML=`Confidence: ${Math.round(p.confidence)}%`; confidenceFill.style.width=`${p.confidence}%`;
-            }
+        function renderBreaks() {
+            breaks.forEach(b => { b.display = `${formatTimeDisplay(b.startHour, b.startMin)} – ${formatTimeDisplay(b.endHour, b.endMin)}`; });
+            let active = getActiveBreak();
+            let next = getNextBreak();
+            let html = '';
+            breaks.forEach((b, idx) => {
+                let isActive = active?.name === b.name;
+                html += `<div class="break-item ${isActive ? 'active-break' : ''}">
+                            <span style="background:#1e2a3a; padding:4px 12px; border-radius:30px;">${b.display}</span>
+                            <span>${b.emoji} ${b.name}</span>
+                            ${isActive ? '<span style="margin-left:auto;">🔔 NOW</span>' : ''}
+                            <button class="edit-break-btn" data-idx="${idx}"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="delete-break-btn" data-idx="${idx}"><i class="fas fa-trash"></i> Del</button>
+                         </div>`;
+            });
+            document.getElementById('breakList').innerHTML = html;
+            if (next) document.getElementById('nextBreakCountdown').innerHTML = `⏰ Next: ${next.break.name} in ${Math.floor(next.minutes/60)}h ${next.minutes%60}m`;
+            else document.getElementById('nextBreakCountdown').innerHTML = '✅ No more breaks';
+            
+            document.querySelectorAll('.edit-break-btn').forEach(btn => { btn.addEventListener('click', () => openBreakModal(parseInt(btn.dataset.idx))); });
+            document.querySelectorAll('.delete-break-btn').forEach(btn => { btn.addEventListener('click', () => { if(confirm('Delete this break?')) { breaks.splice(parseInt(btn.dataset.idx),1); saveBreaks(); renderBreaks(); renderPriority(); } }); });
         }
         
-        function renderLeads(){let html='';for(let[zone,data]of Object.entries(leadData)){html+=`<div class="lead-card"><div class="lead-header" style="background:linear-gradient(135deg,${data.color},${data.color}aa)"><div class="lead-zone">📍 ${zone} · ${data.region}</div><div>${data.leads.toLocaleString()} leads</div></div><div class="lead-stats"><div><div class="metric-value">${data.new.toLocaleString()}</div><div>🆕 New</div></div><div><div class="metric-value">${data.open.toLocaleString()}</div><div>📞 Open</div></div><div><div class="metric-value">${data.meetingSet}</div><div>✅ Meeting</div></div></div><button class="dial-btn" data-zone="${zone}">📞 Start Dialing ${zone}</button></div>`;}document.getElementById('leadsContainer').innerHTML=html;document.querySelectorAll('.dial-btn').forEach(btn=>{btn.addEventListener('click',()=>{recordCall(true,Math.floor(Math.random()*12)+3);window.open('https://sales.regen-digital.com/campaigns','_blank');});});}
+        function saveBreaks() { localStorage.setItem('shiftpro_breaks', JSON.stringify(breaks)); }
+        function loadBreaks() { let b = localStorage.getItem('shiftpro_breaks'); if(b) breaks = JSON.parse(b); }
+        function saveShiftConfig() { localStorage.setItem('shiftpro_shiftConfig', JSON.stringify(shiftConfig)); }
+        function loadShiftConfig() { let s = localStorage.getItem('shiftpro_shiftConfig'); if(s) shiftConfig = JSON.parse(s); }
+        
+        function openBreakModal(index) {
+            let b = breaks[index];
+            document.getElementById('breakNameInput').value = b.name;
+            document.getElementById('breakStartHour').value = b.startHour;
+            document.getElementById('breakStartMin').value = b.startMin;
+            document.getElementById('breakEndHour').value = b.endHour;
+            document.getElementById('breakEndMin').value = b.endMin;
+            document.getElementById('breakEmoji').value = b.emoji;
+            document.getElementById('editingBreakIndex').value = index;
+            document.getElementById('breakModal').classList.add('active');
+        }
+        
+        function renderLeads() {
+            let html=''; for(let[zone,data]of Object.entries(leadData)){ html+=`<div class="lead-card"><div class="lead-header" style="background:linear-gradient(135deg,${data.color},${data.color}aa)"><div>📍 ${zone} · ${data.region}</div><div>${data.leads.toLocaleString()} leads</div></div><div class="lead-stats"><div><div class="metric-value">${data.new.toLocaleString()}</div><div>🆕 New</div></div><div><div class="metric-value">${data.open.toLocaleString()}</div><div>📞 Open</div></div><div><div class="metric-value">${data.meetingSet}</div><div>✅ Meeting</div></div></div><button class="dial-btn" data-zone="${zone}">📞 Start Dialing ${zone}</button></div>`; }
+            document.getElementById('leadsContainer').innerHTML=html;
+            document.querySelectorAll('.dial-btn').forEach(btn=>{btn.addEventListener('click',()=>{ analytics.totalCalls++; analytics.connectedCalls++; analytics.totalTalkTime+=Math.floor(Math.random()*12)+3; updateAnalytics(); showToast(`📞 Call recorded!`,true); window.open('https://sales.regen-digital.com/campaigns','_blank');});});
+        }
         
         // Notes System
-        let notesArray=[];function saveNotes(){localStorage.setItem('shiftpro_notes',JSON.stringify(notesArray));}
+        let notesArray=[];
+        function saveNotes(){localStorage.setItem('shiftpro_notes',JSON.stringify(notesArray));}
         function loadNotes(){let s=localStorage.getItem('shiftpro_notes');if(s)notesArray=JSON.parse(s);renderNotes();}
-        function addNote(text,reminder){if(!text.trim())return;notesArray.unshift({id:Date.now(),text:text.trim(),reminderTimestamp:reminder,createdAt:Date.now(),notified:false});saveNotes();renderNotes();}
+        function addNote(text,reminder){if(!text.trim())return;notesArray.unshift({id:Date.now(),text:text.trim(),reminderTimestamp:reminder,createdAt:Date.now()});saveNotes();renderNotes();}
         function deleteNote(id){notesArray=notesArray.filter(n=>n.id!=id);saveNotes();renderNotes();}
         function renderNotes(){let c=document.getElementById('notesListContainer'),cnt=document.getElementById('notesCountBadge');if(!notesArray.length){c.innerHTML='<div style="padding:20px; text-align:center;">📝 No notes. Click + to add</div>';cnt.innerText='0';return;}cnt.innerText=notesArray.length;let html='';for(let n of notesArray){html+=`<div style="background:rgba(0,0,0,0.2); border-radius:20px; padding:12px; margin-bottom:8px;"><div style="font-size:0.85rem;">${escapeHtml(n.text)}</div><div style="display:flex; justify-content:space-between; margin-top:6px;"><span style="font-size:0.65rem;">📅 ${new Date(n.createdAt).toLocaleString()}</span><button class="delete-note" data-id="${n.id}" style="background:#ef4444; border:none; border-radius:20px; padding:4px 12px; color:white; cursor:pointer;">Delete</button></div></div>`;}c.innerHTML=html;document.querySelectorAll('.delete-note').forEach(btn=>btn.addEventListener('click',()=>deleteNote(parseInt(btn.getAttribute('data-id')))));}
         
-        // Appointment Tracker
+        // Appointment System
         let appointmentData={},goals={daily:3,weekly:15,monthly:60};
         function loadAppointments(){let s=localStorage.getItem('shiftpro_appointments');if(s)appointmentData=JSON.parse(s);let g=localStorage.getItem('shiftpro_goals');if(g)goals=JSON.parse(g);updateApptDisplay();}
         function saveAppointments(){localStorage.setItem('shiftpro_appointments',JSON.stringify(appointmentData));localStorage.setItem('shiftpro_goals',JSON.stringify(goals));updateApptDisplay();}
@@ -496,12 +514,17 @@
         function getWeekTotal(){let total=0,now=new Date(),start=new Date(now);start.setDate(now.getDate()-now.getDay()+(now.getDay()===0?-6:1));for(let i=0;i<7;i++){let d=new Date(start);d.setDate(start.getDate()+i);let key=d.toISOString().split('T')[0];total+=appointmentData[key]||0;}return total;}
         function getMonthTotal(){let total=0,now=new Date(),mk=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;for(let[k,v]of Object.entries(appointmentData))if(k.startsWith(mk))total+=v;return total;}
         function updateApptDisplay(){let today=getTodayKey(),tc=appointmentData[today]||0,wc=getWeekTotal(),mc=getMonthTotal();document.getElementById('todayCount').innerText=tc;document.getElementById('weekCount').innerText=wc;document.getElementById('monthCount').innerText=mc;document.getElementById('quickTodayAppts').innerText=tc;document.getElementById('dailyGoalDisplay').innerHTML=`Goal: ${goals.daily}`;document.getElementById('weeklyGoalDisplay').innerHTML=`Goal: ${goals.weekly}`;document.getElementById('monthlyGoalDisplay').innerHTML=`Goal: ${goals.monthly}`;document.getElementById('dailyStat').classList.toggle('achieved',tc>=goals.daily);document.getElementById('weeklyStat').classList.toggle('achieved',wc>=goals.weekly);document.getElementById('monthlyStat').classList.toggle('achieved',mc>=goals.monthly);}
-        function setAppointment(dateKey,count){appointmentData[dateKey]=count;saveAppointments();if(count>0)recordAppointment();}
+        function setAppointment(dateKey,count){appointmentData[dateKey]=count;saveAppointments();if(count>0){analytics.appointmentsSet++;updateAnalytics();showToast(`✅ Appointment set for ${dateKey}!`,true);}}
+        
         let selectedDate=null;
         function renderCalendar(year,month){let firstDay=new Date(year,month,1),lastDay=new Date(year,month+1,0),startDay=firstDay.getDay();let html='';for(let i=0;i<startDay;i++)html+=`<div class="calendar-day"></div>`;for(let d=1;d<=lastDay.getDate();d++){let dateKey=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;let count=appointmentData[dateKey]||0;html+=`<div class="calendar-day ${selectedDate===dateKey?'selected':''}" data-date="${dateKey}"><div class="day-num">${d}</div><div class="app-count">${count}</div></div>`;}document.getElementById('calendarGrid').innerHTML=html;document.querySelectorAll('.calendar-day[data-date]').forEach(el=>{el.addEventListener('click',()=>{selectedDate=el.getAttribute('data-date');document.getElementById('selectedAppointmentCount').value=appointmentData[selectedDate]||0;renderCalendar(year,month);});});}
         function openCalendarModal(){let today=new Date();selectedDate=getTodayKey();document.getElementById('calendarMonthYear').innerHTML=`${today.getFullYear()}年 ${today.getMonth()+1}月`;renderCalendar(today.getFullYear(),today.getMonth());document.getElementById('selectedAppointmentCount').value=appointmentData[selectedDate]||0;document.getElementById('calendarModal').classList.add('active');}
         
-        // UI Event Listeners
+        function escapeHtml(str) { return str.replace(/[&<>]/g, m => m==='&'?'&amp;':m==='<'?'&lt;':'&gt;'); }
+        function showToast(msg, success=true){let t=document.createElement('div');t.className='toast';t.style.background=success?'#10b981':'#ef4444';t.innerText=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3000);}
+        
+        // Event Listeners
+        document.querySelectorAll('.menu-item').forEach(item => { item.addEventListener('click', () => { const page = item.getAttribute('data-page'); document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page')); document.getElementById(page + 'Page').classList.add('active-page'); document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active')); item.classList.add('active'); }); });
         document.getElementById('toggleSidebar').addEventListener('click',()=>{document.getElementById('sidebar').classList.toggle('collapsed');document.getElementById('mainContent').classList.toggle('expanded');document.querySelector('.toggle-sidebar').classList.toggle('collapsed');});
         document.getElementById('themeToggle').addEventListener('click',()=>{document.body.classList.toggle('light');});
         document.getElementById('generateWordsBtn').addEventListener('click',generateVocabulary);
@@ -509,23 +532,30 @@
         document.getElementById('closeSavedModal').addEventListener('click',()=>document.getElementById('savedWordsModal').classList.remove('active'));
         document.getElementById('closeSavedModalBtn').addEventListener('click',()=>document.getElementById('savedWordsModal').classList.remove('active'));
         document.getElementById('clearAllSavedBtn').addEventListener('click',()=>{savedWords=[];saveWords();renderSavedModal();renderCurrentWords();showToast('All saved words cleared',true);});
-        document.getElementById('exportDataBtn').addEventListener('click',()=>{let data={analytics,appointments:appointmentData,goals,savedWords,exportDate:new Date().toISOString()};let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=`shiftpro_backup_${new Date().toISOString().split('T')[0]}.json`;a.click();showToast('Data exported!',true);});
+        document.getElementById('exportDataBtn').addEventListener('click',()=>{let data={analytics,appointments:appointmentData,goals,savedWords};let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=`shiftpro_backup_${new Date().toISOString().split('T')[0]}.json`;a.click();showToast('Data exported!',true);});
         document.getElementById('resetAnalyticsBtn').addEventListener('click',()=>{if(confirm('Reset analytics?')){analytics={totalCalls:0,connectedCalls:0,totalTalkTime:0,appointmentsSet:0};updateAnalytics();showToast('Analytics reset',true);}});
         document.getElementById('exportAnalyticsBtn').addEventListener('click',()=>document.getElementById('exportDataBtn').click());
-        let soundOn=true;document.getElementById('soundToggleBtn').addEventListener('click',()=>{soundEnabled=!soundEnabled;document.getElementById('soundToggleBtn').innerHTML=soundEnabled?'🔊 Sound: ON':'🔇 Sound: OFF';showToast(`Sound ${soundEnabled?'on':'off'}`,true);});
+        document.getElementById('soundToggleBtn').addEventListener('click',()=>{soundEnabled=!soundEnabled;document.getElementById('soundToggleBtn').innerHTML=soundEnabled?'🔊 Sound: ON':'🔇 Sound: OFF';showToast(`Sound ${soundEnabled?'on':'off'}`,true);});
         document.getElementById('openCalendarBtn').addEventListener('click',openCalendarModal);
         document.getElementById('closeCalendarModal').addEventListener('click',()=>document.getElementById('calendarModal').classList.remove('active'));
         document.getElementById('saveAppointmentBtn').addEventListener('click',()=>{if(selectedDate){setAppointment(selectedDate,parseInt(document.getElementById('selectedAppointmentCount').value)||0);openCalendarModal();}});
-        document.getElementById('updateGoalsBtn').addEventListener('click',()=>{goals.daily=Math.max(1,parseInt(document.getElementById('goalDaily').value)||3);goals.weekly=Math.max(1,parseInt(document.getElementById('goalWeekly').value)||15);goals.monthly=Math.max(1,parseInt(document.getElementById('goalMonthly').value)||60);saveAppointments();alert('Goals updated!');document.getElementById('calendarModal').classList.remove('active');});
+        document.getElementById('updateGoalsBtn').addEventListener('click',()=>{goals.daily=Math.max(1,parseInt(document.getElementById('goalDaily').value)||3);goals.weekly=Math.max(1,parseInt(document.getElementById('goalWeekly').value)||15);goals.monthly=Math.max(1,parseInt(document.getElementById('goalMonthly').value)||60);saveAppointments();showToast('Goals updated!',true);document.getElementById('calendarModal').classList.remove('active');});
         document.getElementById('goalDaily').value=goals.daily;document.getElementById('goalWeekly').value=goals.weekly;document.getElementById('goalMonthly').value=goals.monthly;
         document.getElementById('openModalBtn').addEventListener('click',()=>{document.getElementById('modalNoteText').value='';document.getElementById('modalReminderDate').value='';document.getElementById('modalReminderTime').value='';document.getElementById('noteModal').classList.add('active');});
         document.getElementById('closeNoteModal').addEventListener('click',()=>document.getElementById('noteModal').classList.remove('active'));
-        document.getElementById('modalSubmitBtn').addEventListener('click',()=>{let text=document.getElementById('modalNoteText').value.trim();if(!text){showToast('Please enter note',false);return;}let reminder=null;if(document.getElementById('modalReminderDate').value&&document.getElementById('modalReminderTime').value){let dt=new Date(`${document.getElementById('modalReminderDate').value}T${document.getElementById('modalReminderTime').value}:00`);if(dt.getTime()>Date.now())reminder=dt.getTime();}addNote(text,reminder);document.getElementById('noteModal').classList.remove('active');showToast('Note saved!',true);});
+        document.getElementById('modalSubmitBtn').addEventListener('click',()=>{let text=document.getElementById('modalNoteText').value.trim();if(!text){showToast('Please enter note',false);return;}addNote(text,null);document.getElementById('noteModal').classList.remove('active');showToast('Note saved!',true);});
         document.getElementById('appointmentTrackerBtn').addEventListener('click',openCalendarModal);
+        document.getElementById('editShiftBtn').addEventListener('click',()=>{document.getElementById('shiftStartHour').value=shiftConfig.startHour;document.getElementById('shiftEndHour').value=shiftConfig.endHour;document.getElementById('shiftModal').classList.add('active');});
+        document.getElementById('saveShiftBtn').addEventListener('click',()=>{shiftConfig.startHour=parseInt(document.getElementById('shiftStartHour').value);shiftConfig.endHour=parseInt(document.getElementById('shiftEndHour').value);saveShiftConfig();renderPriority();document.getElementById('shiftModal').classList.remove('active');showToast(`Shift updated: ${shiftConfig.startHour}:00 to ${shiftConfig.endHour}:00`,true);});
+        document.getElementById('saveBreakBtn').addEventListener('click',()=>{let idx=parseInt(document.getElementById('editingBreakIndex').value);let newBreak={name:document.getElementById('breakNameInput').value||"Break",startHour:parseInt(document.getElementById('breakStartHour').value)||0,startMin:parseInt(document.getElementById('breakStartMin').value)||0,endHour:parseInt(document.getElementById('breakEndHour').value)||0,endMin:parseInt(document.getElementById('breakEndMin').value)||0,emoji:document.getElementById('breakEmoji').value||"☕"};if(idx>=0&&idx<breaks.length)breaks[idx]=newBreak;else breaks.push(newBreak);saveBreaks();renderBreaks();renderPriority();document.getElementById('breakModal').classList.remove('active');showToast("Break saved!",true);});
+        document.getElementById('deleteBreakConfirmBtn').addEventListener('click',()=>{let idx=parseInt(document.getElementById('editingBreakIndex').value);if(idx>=0&&idx<breaks.length){breaks.splice(idx,1);saveBreaks();renderBreaks();renderPriority();}document.getElementById('breakModal').classList.remove('active');showToast("Break deleted",true);});
+        document.getElementById('addBreakBtn').addEventListener('click',()=>{document.getElementById('editingBreakIndex').value="-1";document.getElementById('breakNameInput').value="New Break";document.getElementById('breakStartHour').value=12;document.getElementById('breakStartMin').value=0;document.getElementById('breakEndHour').value=12;document.getElementById('breakEndMin').value=30;document.getElementById('breakEmoji').value="☕";document.getElementById('breakModal').classList.add('active');});
+        document.getElementById('closeBreakModal').addEventListener('click',()=>document.getElementById('breakModal').classList.remove('active'));
+        document.getElementById('closeShiftModal').addEventListener('click',()=>document.getElementById('shiftModal').classList.remove('active'));
         
-        // Init
+        // Initialize all systems
         let storedAnalytics=localStorage.getItem('shiftpro_analytics');if(storedAnalytics)analytics=JSON.parse(storedAnalytics);
-        updateAnalytics();loadSavedWords();loadNotes();loadAppointments();renderLeads();renderClocks();renderBreaks();renderPriority();
+        updateAnalytics();loadSavedWords();loadNotes();loadAppointments();loadBreaks();loadShiftConfig();renderLeads();renderClocks();renderBreaks();renderPriority();
         setInterval(()=>{renderClocks();renderBreaks();renderPriority();updateApptDisplay();},1000);
         if(Notification.permission!=="granted"&&Notification.permission!=="denied")Notification.requestPermission();
     </script>
